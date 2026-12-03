@@ -453,7 +453,7 @@ export function SellScreen() {
               isLooking={isLooking}
               inputRef={searchInputRef}
               // A phone gives the search its own row; the buttons share the one below.
-              className="w-full flex-1 tab:w-auto desk:max-w-[29rem]"
+              className="basis-full tab:flex-1 tab:basis-0 desk:max-w-[29rem]"
             />
             <TopBarActions
               onScan={openScanner}
