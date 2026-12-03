@@ -4,7 +4,12 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
 import { Button, Chip, ChipGroup, DateRangePicker, Drawer, FormField, Select, Switch, Typography } from "@store/ui";
-import { ORDER_CHANNELS, ORDER_STATUSES, PAYMENT_STATUSES } from "@store/shared/constants/order";
+import {
+  ORDER_CHANNELS,
+  ORDER_DISCOUNT_FILTERS,
+  ORDER_STATUSES,
+  PAYMENT_STATUSES,
+} from "@store/shared/constants/order";
 import { fieldTestSelector } from "@store/shared/lib/testSelector";
 import { DEFAULT_ORDER_FILTERS, ORDER_SORT_OPTIONS } from "@/constants/orders";
 import { formatDate } from "@/lib/format";
@@ -18,6 +23,8 @@ export const EMPTY_ORDER_FILTERS: OrderFiltersValue = {
   paymentStatus: null,
   hasQuickSale: false,
   isExchange: false,
+  discount: null,
+  shipped: null,
   dateFrom: DEFAULT_ORDER_FILTERS.dateFrom,
   dateTo: DEFAULT_ORDER_FILTERS.dateTo,
 };
@@ -29,6 +36,8 @@ export function countOrderFilters(value: OrderFiltersValue): number {
     value.paymentStatus,
     value.hasQuickSale,
     value.isExchange,
+    value.discount,
+    value.shipped !== null,
     value.dateFrom || value.dateTo,
   ].filter(Boolean).length;
 }
@@ -162,6 +171,19 @@ export function OrderFilters({ value, sort, onApply, omit = [] }: OrderFiltersPr
             </FormField>
           )}
 
+          <FormField label="orders.filters.discount" hint="orders.filters.discountHint" htmlFor="order-filter-discount">
+            <Select
+              id="order-filter-discount"
+              data-testid={fieldTestSelector("order-filter-discount")}
+              placeholder={t("discountAll")}
+              value={draft.discount ?? ""}
+              options={ORDER_DISCOUNT_FILTERS.map((kind) => ({ value: kind, label: t(`discountOption.${kind}`) }))}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, discount: (e.target.value || null) as OrderFiltersValue["discount"] }))
+              }
+            />
+          </FormField>
+
           <FormField label="orders.filters.dateRange" hint="orders.filters.dateRangeHint" htmlFor="order-filter-dates">
             <DateRangePicker
               id="order-filter-dates"
@@ -253,6 +275,20 @@ export function OrderFilterChips({ value, onChange }: OrderFilterChipsProps) {
   if (value.isExchange) {
     chips.push({ key: "exchange", label: t("chipExchange"), clear: { ...value, isExchange: false } });
   }
+  if (value.shipped !== null) {
+    chips.push({
+      key: "shipped",
+      label: t(value.shipped ? "chipShipped" : "chipNotShipped"),
+      clear: { ...value, shipped: null },
+    });
+  }
+  if (value.discount) {
+    chips.push({
+      key: "discount",
+      label: t(`discountOption.${value.discount}`),
+      clear: { ...value, discount: null },
+    });
+  }
 
   return (
     <ChipGroup data-testid="order-filter-chips">
@@ -266,6 +302,15 @@ export function OrderFilterChips({ value, onChange }: OrderFilterChipsProps) {
           {chip.label}
         </Chip>
       ))}
+      {/* Back to the screen's defaults in one tap; the screen re-applies anything it fixes itself. */}
+      <Button
+        variant="quiet"
+        size="sm"
+        onClick={() => onChange(EMPTY_ORDER_FILTERS)}
+        data-test-selector="order-filter-chips-clear-all"
+      >
+        {t("clearAll")}
+      </Button>
     </ChipGroup>
   );
 }

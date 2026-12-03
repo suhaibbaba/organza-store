@@ -9,7 +9,7 @@ import { useMoneyFormatter } from "@/hooks/use-money-formatter";
 import type { ReportChannelsCardProps } from "@/types/report";
 
 // Where the money came from, as figures read straight — never bars to measure.
-export function ReportChannelsCard({ byChannel }: ReportChannelsCardProps) {
+export function ReportChannelsCard({ byChannel, links = {} }: ReportChannelsCardProps) {
   const t = useTranslations("reports.channels");
   const tChannel = useTranslations("orders.channel");
   const formatMoney = useMoneyFormatter();
@@ -29,6 +29,7 @@ export function ReportChannelsCard({ byChannel }: ReportChannelsCardProps) {
               label={tChannel(entry.channel)}
               hint={t("orders", { count: entry.orderCount })}
               value={formatMoney(entry.revenue)}
+              href={entry.orderCount > 0 ? links.channel?.(entry.channel) : undefined}
             />
           ))}
         </dl>

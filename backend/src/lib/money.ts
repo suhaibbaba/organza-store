@@ -45,7 +45,9 @@ export function resolveDiscountAmount(
     return ZERO_MONEY();
   }
 
-  const raw = type === "PERCENT" ? base.mul(money(value)).div(100) : money(value);
+  // A percentage never leaves cents: its amount is rounded up to a whole unit.
+  const raw =
+    type === "PERCENT" ? base.mul(money(value)).div(100).toDecimalPlaces(0, Prisma.Decimal.ROUND_CEIL) : money(value);
   const clamped = raw.lessThan(0) ? ZERO_MONEY() : raw.greaterThan(base) ? base : raw;
   return roundMoney(clamped);
 }

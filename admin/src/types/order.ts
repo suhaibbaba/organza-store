@@ -1,3 +1,4 @@
+import type { DISCOUNT_ENTRY_MODES } from "@/constants/orders";
 import type { Customer } from "@/types/customer";
 import type { ReactNode } from "react";
 import type { TableSort } from "@store/ui";
@@ -7,7 +8,15 @@ import type { I18n, Pagination } from "@store/shared/types/common";
 import type { ListOrdersQuery } from "@store/shared/schemas/order";
 import type { OrderFormSectionName } from "@/constants/orders";
 import type { OrderCustomerFormValues } from "@/lib/validation/order-form";
-import type { DiscountType, OrderChannel, OrderStatus, OrderSummary, PaymentStatus } from "@store/shared/types/order";
+import type {
+  CollectionSummary,
+  DiscountType,
+  OrderChannel,
+  OrderDiscountFilter,
+  OrderStatus,
+  OrderSummary,
+  PaymentStatus,
+} from "@store/shared/types/order";
 
 // Mirrors ListOrdersQuery, but keeps "unset" distinct from the schema defaults and dates as yyyy-mm-dd.
 export interface OrderListFilters {
@@ -21,6 +30,10 @@ export interface OrderListFilters {
   hasQuickSale: boolean;
   // Only exchanges' new orders (spec.md "Exchanges"); false lists everything.
   isExchange: boolean;
+  // Only orders with a discount of this kind; null lists everything.
+  discount: OrderDiscountFilter | null;
+  // With the courier (true) or not yet shipped (false); null lists both. Set by the collection cards.
+  shipped: boolean | null;
   dateFrom: string;
   dateTo: string;
   sortBy: ListOrdersQuery["sortBy"];
@@ -28,6 +41,8 @@ export interface OrderListFilters {
   page: number;
   pageSize: number;
 }
+
+export type DiscountEntryMode = (typeof DISCOUNT_ENTRY_MODES)[number];
 
 // Both null = no discount; the two always move together (isDiscountConsistent).
 export interface DiscountState {
@@ -135,6 +150,8 @@ export interface OrderFiltersValue {
   paymentStatus: OrderListFilters["paymentStatus"];
   hasQuickSale: boolean;
   isExchange: boolean;
+  discount: OrderListFilters["discount"];
+  shipped: OrderListFilters["shipped"];
   dateFrom: string;
   dateTo: string;
 }
@@ -165,4 +182,13 @@ export interface CollectionActionBarProps {
   isPending: boolean;
   onConfirm: () => void;
   onClear: () => void;
+}
+
+// Which of the collection cards' groups the list is narrowed to.
+export type CollectionCardFilter = "all" | "withCourier" | "notShipped" | "overdue";
+
+export interface CollectionSummaryCardsProps {
+  summary: CollectionSummary;
+  active: CollectionCardFilter;
+  onSelect: (filter: CollectionCardFilter) => void;
 }

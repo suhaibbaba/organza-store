@@ -2,6 +2,7 @@ import type {
   DISCOUNT_TYPES,
   EXCHANGE_SETTLEMENTS,
   ORDER_CHANNELS,
+  ORDER_DISCOUNT_FILTERS,
   ORDER_PAYMENT_METHODS,
   ORDER_SORT_FIELDS,
   ORDER_STATUSES,
@@ -18,6 +19,7 @@ export interface Coordinates {
 
 export type OrderChannel = (typeof ORDER_CHANNELS)[number];
 export type OrderType = (typeof ORDER_TYPES)[number];
+export type OrderDiscountFilter = (typeof ORDER_DISCOUNT_FILTERS)[number];
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export type OrderPaymentMethod = (typeof ORDER_PAYMENT_METHODS)[number];
@@ -156,7 +158,9 @@ export interface OrderSummary {
   onCredit: boolean;
   paidAmount: string;
   subtotal: string;
+  // The order's own discount; itemDiscountAmount adds up the discounts on single pieces (0 when none or not sent).
   discountAmount: string;
+  itemDiscountAmount: string;
   total: string;
   // What the courier still owes after partial returns; null once collected.
   outstanding: string | null;

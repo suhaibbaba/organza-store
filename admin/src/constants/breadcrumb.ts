@@ -7,6 +7,9 @@ export const BREADCRUMB_ACTION_SEGMENTS: Readonly<Record<string, BreadcrumbLeafK
   exchange: "exchange",
 };
 
+// Never a "back" target: a form (saved, it has nothing left to show; unsaved, it reopens empty) or a sign-in page.
+export const BACK_SKIP_SEGMENTS: readonly string[] = ["new", "edit", "exchange", "login", "set-password", "offline"];
+
 // Sections whose leaves have their own wording ("Order details"); the rest use the generic one.
 export const BREADCRUMB_SECTIONS: Readonly<Record<string, readonly BreadcrumbLeafKind[]>> = {
   orders: ["detail", "new", "exchange"],

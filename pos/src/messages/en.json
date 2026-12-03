@@ -197,23 +197,29 @@
       "type": {
         "PERCENT": "Percent %",
         "AMOUNT": "Amount",
-        "AMOUNT_currency": "Amount {currency}"
+        "AMOUNT_currency": "Amount {currency}",
+        "PRICE": "Price after discount"
       },
       "valueLabel": {
         "PERCENT": "Discount (%)",
         "AMOUNT": "Discount amount",
-        "AMOUNT_currency": "Discount amount ({currency})"
+        "AMOUNT_currency": "Discount amount ({currency})",
+        "PRICE": "Price after discount",
+        "PRICE_currency": "Price after discount ({currency})"
       },
       "valuePlaceholder": {
         "PERCENT": "e.g. 10",
-        "AMOUNT": "e.g. 20"
+        "AMOUNT": "e.g. 20",
+        "PRICE": "e.g. 120"
       },
       "invalid": {
         "PERCENT": "Enter a whole number between 0 and {max}.",
-        "AMOUNT": "Enter a whole number, up to {max}."
+        "AMOUNT": "Enter a whole number, up to {max}.",
+        "PRICE": "Enter a whole number below {max}."
       },
       "apply": "Apply discount",
-      "remove": "Remove discount"
+      "remove": "Remove discount",
+      "priceOff": "Discount: {amount}"
     },
     "checkout": {
       "wholeSale": "the whole sale",
@@ -336,11 +342,11 @@
       "viewCart": "View cart and complete sale",
       "scan": "Scan barcode",
       "searchPlaceholder": "Search by name or barcode",
-      "searchPlaceholderShort": "Search products",
       "add": "Add {name} to the cart",
       "addToCart": "Add to cart",
       "cartCount": "{count, plural, zero {The cart is empty} one {{count, number, plain} piece in the cart} other {{count, number, plain} pieces in the cart}}",
-      "clearConfirmConsequence": "Every piece and discount on this sale is removed."
+      "clearConfirmConsequence": "Every piece and discount on this sale is removed.",
+      "scanShort": "Scan"
     },
     "credit": {
       "title": "Sell on credit",

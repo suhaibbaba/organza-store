@@ -15,6 +15,8 @@ import { testid, type TestIdProps } from "@ui/lib/testid";
 export interface Column<TRow> {
   readonly key: string;
   readonly header: string;
+  // Values for the header's message, e.g. a rate in "Profit ({value})"; the header stays a translation key.
+  readonly headerValues?: Record<string, string | number> | undefined;
   readonly icon?: IconName | undefined;
   readonly render: (row: TRow) => ReactNode;
   readonly className?: string | undefined;
@@ -211,11 +213,11 @@ export function Table<TRow>({
                           )}
                         >
                           {column.icon === undefined ? (
-                            t(column.header)
+                            t(column.header, column.headerValues ?? {})
                           ) : (
                             <span className="inline-flex items-center gap-1.5">
                               <Icon name={column.icon} className="size-4 shrink-0" />
-                              {t(column.header)}
+                              {t(column.header, column.headerValues ?? {})}
                             </span>
                           )}
                         </dt>
@@ -354,13 +356,13 @@ export function Table<TRow>({
                 >
                   {column.sortKey !== undefined && sort !== undefined ? (
                     <SortButton
-                      label={t(column.header)}
+                      label={t(column.header, column.headerValues ?? {})}
                       columnKey={column.sortKey}
                       sort={sort}
                       {...testid(testId, `sort-${column.key}`)}
                     />
                   ) : (
-                    t(column.header)
+                    t(column.header, column.headerValues ?? {})
                   )}
                 </th>
               ))}

@@ -18,7 +18,7 @@ function itemKey(item: TopSeller): string {
   return `${item.productId ?? "none"}-${item.variantId ?? "none"}`;
 }
 
-// Every product/variant that left the shop in the range, net of returns; profit only when the API sent it.
+// Every product/variant that left the shop in the range, net of returns and of its own discount (never an order's); profit only when the API sent it.
 export function SoldItemsTable({
   items,
   meta,
@@ -27,6 +27,7 @@ export function SoldItemsTable({
   onSortChange,
   onPageChange,
   onPageSizeChange,
+  margin,
 }: SoldItemsTableProps) {
   const t = useTranslations("sales.items");
   const locale = useLocale();
@@ -77,6 +78,25 @@ export function SoldItemsTable({
     );
   }
 
+  // An item discount is shown as before / discount / after; an order discount never reaches this list.
+  function renderRevenue(item: TopSeller) {
+    const total = <span className="whitespace-nowrap tabular-nums">{formatMoney(item.revenue)}</span>;
+    if (Number(item.discountAmount) <= 0) {
+      return total;
+    }
+    return (
+      <span className="inline-flex flex-col items-end gap-0.5" data-test-selector="sales-item-discount">
+        <Typography variant="small" tone="muted" as="span" className="whitespace-nowrap tabular-nums">
+          {t("beforeDiscount", { amount: formatMoney(item.grossRevenue) })}
+        </Typography>
+        <Typography variant="small" tone="muted" as="span" className="whitespace-nowrap tabular-nums">
+          {t("discount", { amount: formatMoney(item.discountAmount) })}
+        </Typography>
+        {total}
+      </span>
+    );
+  }
+
   const columns: Column<TopSeller>[] = [
     {
       key: "product",
@@ -99,13 +119,15 @@ export function SoldItemsTable({
       key: "revenue",
       header: "sales.items.revenue",
       align: "numeric",
-      render: (item) => <span className="whitespace-nowrap tabular-nums">{formatMoney(item.revenue)}</span>,
+      render: renderRevenue,
     },
     ...(showProfit
       ? [
           {
             key: "profit",
-            header: "sales.items.profit",
+            // The rate rides in the label, once, rather than on every row.
+            header: margin === null || margin === undefined ? "sales.items.profit" : "sales.items.profitRate",
+            headerValues: margin === null || margin === undefined ? undefined : { value: Number(margin) / 100 },
             align: "numeric",
             render: (item: TopSeller) => (
               <span className="whitespace-nowrap tabular-nums">{item.profit ? formatMoney(item.profit) : ""}</span>

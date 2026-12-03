@@ -7,11 +7,6 @@ const CENTS_PER_UNIT = 10 ** MONEY_DECIMAL_PLACES;
 // Percentages are 2dp too, so they are carried as hundredths of a percent.
 const PERCENT_BASIS = 100 * CENTS_PER_UNIT;
 
-// Half away from zero, matching Prisma's ROUND_HALF_UP on the backend.
-function divideRoundHalfUp(numerator: number, denominator: number): number {
-  return Math.floor((2 * numerator + denominator) / (2 * denominator));
-}
-
 // Unparseable is zero, not NaN, so a malformed discount can't poison the total.
 export function toCents(value: string | number | null | undefined): number {
   if (value === null || value === undefined) {
@@ -42,7 +37,11 @@ export function resolveDiscountCents(
     return 0;
   }
 
-  const raw = type === "PERCENT" ? divideRoundHalfUp(baseCents * toCents(value), PERCENT_BASIS) : toCents(value);
+  // A percentage never leaves cents: its amount is rounded up to a whole unit, as the backend does.
+  const raw =
+    type === "PERCENT"
+      ? Math.ceil((baseCents * toCents(value)) / (PERCENT_BASIS * CENTS_PER_UNIT)) * CENTS_PER_UNIT
+      : toCents(value);
 
   if (raw < 0) {
     return 0;

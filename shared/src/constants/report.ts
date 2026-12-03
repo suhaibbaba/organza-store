@@ -27,5 +27,9 @@ export const DEFAULT_SOLD_ITEMS_SORT = "quantity";
 // Margin percentage kept to money's 2 places, so the API never emits a repeating decimal.
 export const MARGIN_DECIMAL_PLACES = 2;
 
+// The default margin a sold piece without a cost is estimated at: 0% = cost is the price, 100% = cost is nothing.
+export const DEFAULT_MARGIN_PERCENT_MIN = 0;
+export const DEFAULT_MARGIN_PERCENT_MAX = 100;
+
 // The dashboard's sales bars: today and the six days before it.
 export const DASHBOARD_DAILY_SALES_DAYS = 7;

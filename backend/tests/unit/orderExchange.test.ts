@@ -29,9 +29,22 @@ describe("exchangeCredit", () => {
     expect(exchangeCredit(order(), new Map([["b", 1]])).toFixed(2)).toBe("100.00");
   });
 
-  it("carries the order discount onto each piece", () => {
-    // 10% off the whole sale: a 100 piece was really sold for 90.
-    expect(exchangeCredit(order({ total: d(270) }), new Map([["a", 1]])).toFixed(2)).toBe("90.00");
+  it("leaves an order discount on the order: a piece comes back at its own price", () => {
+    // 30 off the whole sale (300 → 270): the 100 piece comes back as 100, and the 30 stays on what is kept.
+    expect(exchangeCredit(order({ total: d(270) }), new Map([["a", 1]])).toFixed(2)).toBe("100.00");
+  });
+
+  it("never credits more than the order was worth", () => {
+    // 280 off a 300 sale: keeping 200, the order is worth nothing, so the 100 piece brings back what is left, 20.
+    expect(exchangeCredit(order({ total: d(20) }), new Map([["a", 1]])).toFixed(2)).toBe("20.00");
+  });
+
+  it("credits a piece net of its own discount", () => {
+    // 200 piece, 50 off the piece: it was 150, and comes back as 150.
+    const items = [{ id: "a", quantity: 1, returnedQuantity: 0, lineTotal: d(150) }];
+    expect(exchangeCredit(order({ subtotal: d(150), total: d(150), items }), new Map([["a", 1]])).toFixed(2)).toBe(
+      "150.00",
+    );
   });
 
   it("on an account, carries only what was paid for the pieces", () => {

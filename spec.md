@@ -1006,6 +1006,13 @@ request **superseded** an earlier one, and who **approved** or **rejected** it.
   Reports, the pieces that came back, and **every** product/variant that left the shop with its
   quantity and sales (paginated, by quantity or by sales; profit only with `product.viewCost`).
   Figures are net of returns and exclude cancelled orders and gifts, exactly as Reports count them.
+  **A product is credited with its own price minus its own (item) discount, never a share of an
+  order discount.** A piece sold at 10 in an order that got 7 off as a whole reads 10, not 9.64.
+  When the piece had an item discount, its row shows the price before, the discount and the
+  result. Order discounts are shown once, in their own headline card (`orderDiscountAmount`), so
+  the products minus that card still add up to the sold figure. Each product's profit is
+  its sales minus its cost; the order discounts come off the totals' profit only. The same
+  per-product rule applies to the best sellers on Reports.
 - **Orders:** list/filter/search, order detail, status flow, returns
 - **Collection:** money still with the delivery company — the outstanding total and the orders it
   is spread over, ticked off one or several at a time (Admin/Manager)
@@ -1310,7 +1317,11 @@ amounts for the same sales.
 ### Discounts
 
 Supported at **two levels**: per **line item** and on the **order total**. Each stores its type
-(percentage or fixed amount) and value.
+(percentage or fixed amount) and value. **A percentage never leaves cents:** its amount is rounded **up**
+to a whole unit (15% of 85 = 12.75 → 13 off). **An order discount belongs to the order and is never
+split over its pieces:** a piece is always worth its own price after its own discount (200 with 50 off
+is 150 — shown as 200, −50, 150), the order discount is shown on the order's total, and an order
+with pieces back is worth `total − Σ returned pieces at their own price`, never below 0.
 
 ### Stock deduction
 
@@ -1339,8 +1350,9 @@ the difference and how it was settled.
   and `exchangedQuantity` for the part swapped) and go back on the shelf; the new pieces are a
   **new STORE order** linked to it (`exchangeOfOrderId`), priced from today's catalogue exactly as a
   sale, with the same line and order discounts. Catalogue pieces only — a quick sale is its own sale.
-- **Credit:** the returned pieces are worth what they were **sold for** — net of the line and order
-  discounts, the same per-unit figure the reports use. On a credit sale only the part actually paid
+- **Credit:** a returned piece is worth its own price after its **own** discount — the order discount
+  stays on the order (see Discounts), so the credit is what the order was worth before less what it is
+  worth after, and never more than the order was worth. On a credit sale only the part actually paid
   for them carries over; the rest simply reduces what is still owed. The credit is recorded on the
   new order as a payment of method `EXCHANGE` (and, on an account, as the matching negative one on
   the original), so it is never cash.
@@ -1605,6 +1617,33 @@ Expenses are subtracted in full from the received-only net too: a bill is owed w
 delivery company has settled up yet. Sold lines whose product had no cost recorded at the time of
 sale are surfaced as `missingCostItems`, because they count as zero and quietly make both profits
 look better than they are.
+
+**Profit margin (`Setting.defaultMarginPercent`, 0–100, null = off).** The shop has not entered its
+costs, and costed at zero every report read a 100% margin. When the setting is on, profit is worked
+out from it instead of from cost prices, which are then not used at all:
+
+- **Net profit = (sold − gifts at the item's price − expenses) × margin**, and the same for the
+  received-only statement with `received` in place of `sold`. `sold` is after both discount levels
+  and returns, so the gross figures read exactly the margin.
+- A gift line is stored at price 0, so it is valued at the catalogue's price now (variant price,
+  else product price — rule 3), not at a price from the day it was given.
+- Gross profit (headline, dashboard, channels) = sold × margin; a product's profit in the Sales
+  log and best sellers = its own sales × margin.
+- The statement shows the method's own rows — sold, − gifts (at item price), − expenses,
+  = remaining, net = margin of remaining — and says that cost prices are not used.
+
+Applied when the report is calculated, so changing the number re-states every period, past ones
+included. Empty the setting to go back to cost prices.
+
+**Reports page drill-down.** The sold card names the gifts beside the sales (`gifts`: their value at
+catalogue price, their pieces, and sold + gifts) — gifts are never part of `revenue`. On the profit
+statement, _sold_ opens the Sales log for the same dates in a new tab, _gifts_ opens a modal of the
+pieces given away (`GET /api/reports/gift-items`: photo, name, quantity, price, value) and _expenses_
+a modal of the approved expenses counted (`GET /api/reports/expenses`), both paginated. The returns card opens the returned pieces
+(`GET /api/reports/returned-items`, `report.view`): each sale line with pieces back, its order, how many were
+swapped in an exchange and how many refunded, and their value — counted by the date of the original sale. Being cost-derived it is returned and
+editable only with `product.viewCost` (rule 19): absent from `GET /api/settings` for anyone else, and
+a PATCH that carries it without that permission is refused.
 
 ### The admin dashboard
 

@@ -6,26 +6,35 @@ import { validateQuery } from "@/middleware/validate";
 import { sendOk } from "@/lib/response";
 import { lastDaysRange, localDatesIn, periodRange, pickedRange } from "@/lib/reportRange";
 import {
+  countGiftItems,
+  countReturnedItems,
   countSoldItems,
   queryChannelTotals,
   queryDailySales,
   queryGiftCost,
+  queryGiftItems,
+  queryReturnedItems,
   queryTopSellers,
   queryTopSellerThumbnails,
   queryTotals,
   toChannelSales,
   toDailySales,
+  toGiftItems,
+  toGiftTotals,
+  toReturnedItems,
   toProfitTotals,
   toReturnsTotals,
   toSalesTotals,
   toTopSellers,
 } from "@/lib/reports";
-import { expenseTotal, queryExpenseTotals } from "@/lib/expenses";
+import { expenseTotal, listReportExpenses, queryExpenseTotals } from "@/lib/expenses";
 import {
+  reportListQuerySchema,
   salesPeriodQuerySchema,
   salesReportQuerySchema,
   salesSummaryQuerySchema,
   soldItemsQuerySchema,
+  type ReportListQuery,
   type SalesPeriodQuery,
   type SalesReportQuery,
   type SalesSummaryQuery,
@@ -116,6 +125,7 @@ router.get(
       range: { from: range.from.toISOString(), to: range.to.toISOString() },
       totals: toSalesTotals(totals, canViewCost),
       returns: toReturnsTotals(totals),
+      gifts: toGiftTotals(gifts, totals),
       byChannel: toChannelSales(channels, canViewCost),
       topByRevenue: toTopSellers(topByRevenue, canViewCost, thumbnails),
       topByQuantity: toTopSellers(topByQuantity, canViewCost, thumbnails),
@@ -138,11 +148,13 @@ router.get(
   asyncHandler(async (req, res) => {
     const query = req.validatedQuery as SalesPeriodQuery;
     const range = pickedRange(query.from, query.to, query.tzOffset);
-    const totals = await queryTotals(range);
+    const [totals, gifts] = await Promise.all([queryTotals(range), queryGiftCost(range)]);
     const period: SalesPeriod = {
       range: { from: range.from.toISOString(), to: range.to.toISOString() },
       totals: toSalesTotals(totals, can(req.user!, "product.viewCost")),
       returns: toReturnsTotals(totals),
+      // At the catalogue price, not cost: a sales figure, so no product.viewCost.
+      gifts: toGiftTotals(gifts, totals),
     };
     sendOk(res, period);
   }),
@@ -162,6 +174,68 @@ router.get(
     ]);
     const thumbnails = await queryTopSellerThumbnails(rows);
     sendOk(res, toTopSellers(rows, can(req.user!, "product.viewCost"), thumbnails), {
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
+    });
+  }),
+);
+
+// GET /api/reports/gift-items?from=&to= — what was given away in the range, a page at a time.
+router.get(
+  "/gift-items",
+  requirePermission("sales.view"),
+  validateQuery(reportListQuerySchema),
+  asyncHandler(async (req, res) => {
+    const query = req.validatedQuery as ReportListQuery;
+    const range = pickedRange(query.from, query.to, query.tzOffset);
+    const [total, rows] = await Promise.all([
+      countGiftItems(range),
+      queryGiftItems(range, query.pageSize, (query.page - 1) * query.pageSize),
+    ]);
+    const thumbnails = await queryTopSellerThumbnails(rows);
+    sendOk(res, toGiftItems(rows, thumbnails), {
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
+    });
+  }),
+);
+
+// GET /api/reports/returned-items?from=&to= — the sale lines with pieces back, behind the returns card.
+router.get(
+  "/returned-items",
+  requirePermission("report.view"),
+  validateQuery(reportListQuerySchema),
+  asyncHandler(async (req, res) => {
+    const query = req.validatedQuery as ReportListQuery;
+    const range = pickedRange(query.from, query.to, query.tzOffset);
+    const [total, rows] = await Promise.all([
+      countReturnedItems(range),
+      queryReturnedItems(range, query.pageSize, (query.page - 1) * query.pageSize),
+    ]);
+    const thumbnails = await queryTopSellerThumbnails(rows);
+    sendOk(res, toReturnedItems(rows, thumbnails), {
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
+    });
+  }),
+);
+
+// GET /api/reports/expenses?from=&to= — the expenses the profit statement subtracts, a page at a time.
+router.get(
+  "/expenses",
+  requirePermission("report.view"),
+  validateQuery(reportListQuerySchema),
+  asyncHandler(async (req, res) => {
+    const query = req.validatedQuery as ReportListQuery;
+    const range = pickedRange(query.from, query.to, query.tzOffset);
+    const { total, items } = await listReportExpenses(range, query.page, query.pageSize);
+    sendOk(res, items, {
       page: query.page,
       pageSize: query.pageSize,
       total,

@@ -1,5 +1,5 @@
 import { MS_PER_DAY } from "@store/shared/constants/time";
-import { DATE_FORMAT_BASE, NUMBER_FORMAT_BASE } from "@store/shared/constants/formatting";
+import { DATE_FORMAT_BASE, MONEY_FORMAT_BASE, NUMBER_FORMAT_BASE } from "@store/shared/constants/formatting";
 
 // Every figure and date goes through these helpers, from the shared base, so digits match on every device.
 
@@ -7,7 +7,7 @@ import { DATE_FORMAT_BASE, NUMBER_FORMAT_BASE } from "@store/shared/constants/fo
 export function formatMoney(amount: string | number, currency: string, locale: string): string {
   const value = typeof amount === "string" ? Number(amount) : amount;
   try {
-    return new Intl.NumberFormat(locale, { ...NUMBER_FORMAT_BASE, style: "currency", currency }).format(value);
+    return new Intl.NumberFormat(locale, { ...MONEY_FORMAT_BASE, currency }).format(value);
   } catch {
     return `${value} ${currency}`;
   }
@@ -27,9 +27,7 @@ export function formatNumber(value: number, locale: string): string {
 // The symbol from the same formatter as the prices, so a label naming the currency never drifts from them.
 export function currencySymbol(currency: string, locale: string): string {
   try {
-    const parts = new Intl.NumberFormat(locale, { ...NUMBER_FORMAT_BASE, style: "currency", currency }).formatToParts(
-      0,
-    );
+    const parts = new Intl.NumberFormat(locale, { ...MONEY_FORMAT_BASE, currency }).formatToParts(0);
     return parts.find((part) => part.type === "currency")?.value ?? currency;
   } catch {
     return currency;

@@ -24,6 +24,8 @@ export interface SoldItemsTableProps {
   onSortChange: (sortBy: SoldItemsSort) => void;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
+  // The period's profit rate (2dp percent), shown in the profit column's label; null/absent = none.
+  margin?: string | null | undefined;
 }
 
 export interface SalesReturnsNoteProps {

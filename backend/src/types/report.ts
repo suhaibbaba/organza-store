@@ -3,7 +3,11 @@ import type {
   ChannelSales,
   DailySales,
   DailySalesDay,
+  GiftItem,
+  GiftTotals,
   ProfitTotals,
+  ReportExpense,
+  ReturnedItem,
   ReportPeriod,
   ReturnsTotals,
   SalesPeriod,
@@ -17,7 +21,11 @@ export type {
   ChannelSales,
   DailySales,
   DailySalesDay,
+  GiftItem,
+  GiftTotals,
   ProfitTotals,
+  ReportExpense,
+  ReturnedItem,
   ReportPeriod,
   ReturnsTotals,
   SalesPeriod,
@@ -45,6 +53,8 @@ export interface SalesAggregateRow {
   customerDebtAmount: Prisma.Decimal | null;
   customerDebtOrderCount: bigint;
   grossRevenue: Prisma.Decimal | null;
+  // After item discounts, before order discounts: the gap to `revenue` is what the order discounts took.
+  lineRevenue: Prisma.Decimal | null;
   cost: Prisma.Decimal | null;
   // COGS on the paid-for part — what makes a received-only profit answerable.
   collectedCost: Prisma.Decimal | null;
@@ -52,6 +62,10 @@ export interface SalesAggregateRow {
   returnedOrderCount: bigint;
   returnedItemCount: Prisma.Decimal | null;
   returnedAmount: Prisma.Decimal | null;
+  exchangedOrderCount: bigint;
+  exchangedItemCount: Prisma.Decimal | null;
+  exchangedAmount: Prisma.Decimal | null;
+  refundedOrderCount: bigint;
 }
 
 // One local day's sales; `date` is already the viewer's YYYY-MM-DD.
@@ -70,6 +84,32 @@ export interface GiftAggregateRow {
   orderCount: bigint;
   itemCount: Prisma.Decimal | null;
   cost: Prisma.Decimal | null;
+  // At the items' prices: what the margin method charges for a gift.
+  value: Prisma.Decimal | null;
+  // Settings' margin, NULL when profit comes from cost prices.
+  marginPercent: Prisma.Decimal | null;
+}
+
+export interface ReturnedItemRow {
+  orderId: string;
+  orderNumber: number;
+  soldAt: Date;
+  productId: string | null;
+  variantId: string | null;
+  name: unknown;
+  variantName: unknown;
+  returnedQuantity: Prisma.Decimal | null;
+  exchangedQuantity: Prisma.Decimal | null;
+  amount: Prisma.Decimal | null;
+}
+
+export interface GiftItemRow {
+  productId: string | null;
+  variantId: string | null;
+  name: unknown;
+  variantName: unknown;
+  quantity: Prisma.Decimal | null;
+  value: Prisma.Decimal | null;
 }
 
 export interface TopSellerRow {
@@ -79,6 +119,9 @@ export interface TopSellerRow {
   variantName: unknown;
   sku: string | null;
   quantity: Prisma.Decimal | null;
+  // Before the item's own discount.
+  grossRevenue: Prisma.Decimal | null;
+  // After the item's own discount only; order discounts stay on the order.
   revenue: Prisma.Decimal | null;
   cost: Prisma.Decimal | null;
 }

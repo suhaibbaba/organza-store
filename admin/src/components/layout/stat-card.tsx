@@ -27,6 +27,8 @@ interface StatCardProps {
   href?: string;
   // What the link opens, for screen readers ("Open today's sales").
   linkLabel?: string;
+  // Filters the list on this same page instead of opening another; linkLabel names it.
+  onOpen?: () => void;
 }
 
 const TONE_CLASS: Record<StatCardTone, string> = {
@@ -54,15 +56,17 @@ export function StatCard({
   style,
   href,
   linkLabel,
+  onOpen,
 }: StatCardProps) {
+  const openable = Boolean(href) || onOpen !== undefined;
   const tFigures = useTranslations("figures");
 
   return (
     <div
       className={cn(
         "flex min-w-0 flex-col gap-2 rounded-panel border border-line bg-surface p-4",
-        href &&
-          "relative cursor-pointer transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-card has-[a:focus-visible]:border-primary-300",
+        openable &&
+          "relative cursor-pointer transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-card has-[a:focus-visible]:border-primary-300 has-[button[data-card-open]:focus-visible]:border-primary-300",
         className,
       )}
       style={style}
@@ -79,7 +83,7 @@ export function StatCard({
           </span>
         )}
         <ExplainedLabel
-          className={cn("min-w-[8rem] flex-1", href && "[&_button]:relative [&_button]:z-10")}
+          className={cn("min-w-[8rem] flex-1", openable && "[&_button]:relative [&_button]:z-10")}
           rowClassName="min-h-8"
           labelClassName="text-meta font-medium"
           label={label}
@@ -102,6 +106,16 @@ export function StatCard({
             >
               {value}
             </Link>
+          ) : onOpen ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              aria-label={linkLabel}
+              data-card-open=""
+              className="rounded-control text-start focus-link after:absolute after:inset-0 after:rounded-panel after:content-['']"
+            >
+              {value}
+            </button>
           ) : (
             value
           )}

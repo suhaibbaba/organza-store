@@ -452,7 +452,8 @@ export function SellScreen() {
               onSubmitCode={(code) => void submitCode(code)}
               isLooking={isLooking}
               inputRef={searchInputRef}
-              className="flex-1 desk:max-w-[29rem]"
+              // A phone gives the search its own row; the buttons share the one below.
+              className="w-full flex-1 tab:w-auto desk:max-w-[29rem]"
             />
             <TopBarActions
               onScan={openScanner}

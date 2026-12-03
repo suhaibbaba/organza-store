@@ -5,6 +5,7 @@ import { LABEL_LIMITS, LABEL_PRINT_MODES } from "@/constants/label";
 import { IMPLEMENTED_SALE_NOTIFICATION_MODES } from "@/constants/push";
 import { ERROR_CODES } from "@/constants/errors";
 import { POS_AUTO_LOCK_MAX_MINUTES, POS_AUTO_LOCK_OFF } from "@/constants/posLock";
+import { DEFAULT_MARGIN_PERCENT_MAX, DEFAULT_MARGIN_PERCENT_MIN } from "@/constants/report";
 
 // A label dimension in millimetres: a real piece of paper, so it has to be
 // positive and can't be absurd.
@@ -47,5 +48,12 @@ export const updateSettingSchema = z.object({
     .optional(),
   saleNotificationMinAmount: decimalInput.optional(),
   posAutoLockMinutes: z.coerce.number().int().min(POS_AUTO_LOCK_OFF).max(POS_AUTO_LOCK_MAX_MINUTES).optional(),
+  // Not coerced: null switches the estimate off, and coercion would turn it into 0%.
+  defaultMarginPercent: z
+    .number()
+    .min(DEFAULT_MARGIN_PERCENT_MIN)
+    .max(DEFAULT_MARGIN_PERCENT_MAX)
+    .nullable()
+    .optional(),
 });
 export type UpdateSettingInput = z.infer<typeof updateSettingSchema>;

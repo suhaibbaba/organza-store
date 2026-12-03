@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Repeat, ScanBarcode, Zap } from "lucide-react";
 import { Button } from "@store/ui";
-import { cn } from "@/lib/utils";
 
 interface TopBarActionsProps {
   onScan: () => void;
@@ -15,7 +14,7 @@ interface TopBarActionsProps {
   isExchanging?: boolean;
 }
 
-// The scan button is an icon only; its name stays as the aria-label and tooltip.
+// On a tablet the scan button is an icon only; on a phone the three share the row under the search, named.
 export function TopBarActions({ onScan, onQuickSell, onExchange, isExchanging = false }: TopBarActionsProps) {
   const t = useTranslations("sell");
 
@@ -28,8 +27,10 @@ export function TopBarActions({ onScan, onQuickSell, onExchange, isExchanging = 
         data-test-selector="pos-scan-open"
         icon={<ScanBarcode className="size-4" aria-hidden="true" />}
         title={t("screen.scan")}
-        className="w-11 shrink-0 px-0"
-      />
+        className="max-tab:flex-1 tab:w-11 tab:shrink-0 tab:px-0"
+      >
+        <span className="tab:hidden">{t("screen.scanShort")}</span>
+      </Button>
 
       {onQuickSell && (
         <Button
@@ -37,7 +38,7 @@ export function TopBarActions({ onScan, onQuickSell, onExchange, isExchanging = 
           onClick={onQuickSell}
           data-test-selector="pos-quick-sell-open"
           icon={<Zap className="size-4 text-warning-700" aria-hidden="true" />}
-          className={"shrink-0 px-3"}
+          className="px-3 max-tab:flex-1 tab:shrink-0"
         >
           {t("quickSell.open")}
         </Button>
@@ -50,9 +51,9 @@ export function TopBarActions({ onScan, onQuickSell, onExchange, isExchanging = 
           aria-label={t("exchange.open")}
           data-testid="pos-exchange-open"
           icon={<Repeat className="size-4" aria-hidden="true" />}
-          className={cn("shrink-0 px-3", "max-tab:w-11 max-tab:px-0")}
+          className="px-3 max-tab:flex-1 tab:shrink-0"
         >
-          <span className="hidden tab:inline">{t("exchange.open")}</span>
+          {t("exchange.open")}
         </Button>
       )}
     </>

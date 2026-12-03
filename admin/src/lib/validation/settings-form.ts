@@ -3,9 +3,15 @@ import { ERROR_CODES } from "@store/shared/constants/errors";
 import { LABEL_LIMITS, LABEL_PRINT_MODES } from "@store/shared/constants/label";
 import { IMPLEMENTED_SALE_NOTIFICATION_MODES } from "@store/shared/constants/push";
 import { POS_AUTO_LOCK_MAX_MINUTES, POS_AUTO_LOCK_OFF } from "@store/shared/constants/posLock";
+import { DEFAULT_MARGIN_PERCENT_MAX, DEFAULT_MARGIN_PERCENT_MIN } from "@store/shared/constants/report";
 import type { Setting } from "@store/shared/types/setting";
 import type { UpdateSettingInput } from "@store/shared/schemas/setting";
-import { boundedDecimalField, boundedIntegerField, requiredIntegerField } from "@/lib/validation/numeric";
+import {
+  boundedDecimalField,
+  boundedIntegerField,
+  optionalBoundedDecimalField,
+  requiredIntegerField,
+} from "@/lib/validation/numeric";
 
 const i18nFormSchema = z.object({ ar: z.string(), en: z.string(), he: z.string() });
 
@@ -22,6 +28,8 @@ export const settingsFormSchema = z.object({
   defaultCountryCode: z.string().min(1, ERROR_CODES.VALIDATION_REQUIRED),
   lowStockThreshold: requiredIntegerField,
   posAutoLockMinutes: boundedIntegerField(POS_AUTO_LOCK_OFF, POS_AUTO_LOCK_MAX_MINUTES),
+  // Empty = no estimate. Only sent when the API returned it, i.e. to someone with product.viewCost.
+  defaultMarginPercent: optionalBoundedDecimalField(DEFAULT_MARGIN_PERCENT_MIN, DEFAULT_MARGIN_PERCENT_MAX),
   labelPrintMode: z.enum(LABEL_PRINT_MODES),
   labelWidthMm: labelDimensionField,
   labelHeightMm: labelDimensionField,
@@ -47,6 +55,7 @@ export function settingsToFormValues(setting: Setting): SettingsFormValues {
     defaultCountryCode: setting.defaultCountryCode,
     lowStockThreshold: String(setting.lowStockThreshold),
     posAutoLockMinutes: String(setting.posAutoLockMinutes),
+    defaultMarginPercent: formatMarginForInput(setting.defaultMarginPercent),
     labelPrintMode: setting.labelPrintMode,
     labelWidthMm: String(setting.labelWidthMm),
     labelHeightMm: String(setting.labelHeightMm),
@@ -75,14 +84,26 @@ function sanitizeStoreName(value: SettingsFormValues["storeName"]): UpdateSettin
   return { ...Object.fromEntries(entries), ar: value.ar.trim() } as UpdateSettingInput["storeName"];
 }
 
+// "40.00" reads back as "40", as the shop typed it; null/absent is an empty field.
+function formatMarginForInput(value: string | null | undefined): string {
+  return value === null || value === undefined ? "" : String(Number(value));
+}
+
+// Whether this person may see and set the assumed margin: the API leaves it out otherwise (rule 19).
+export function canEditDefaultMargin(setting: Setting): boolean {
+  return setting.defaultMarginPercent !== undefined;
+}
+
 // Numeric fields are strings in the form and become numbers only on the way out.
 function toNumber(value: string): number {
   return Number(value.trim());
 }
 
 // currency is intentionally excluded (spec.md: fixed for Phase 1, not editable here).
-export function toUpdatePayload(values: SettingsFormValues): UpdateSettingInput {
+export function toUpdatePayload(values: SettingsFormValues, includeDefaultMargin: boolean): UpdateSettingInput {
+  const margin = values.defaultMarginPercent.trim();
   return {
+    ...(includeDefaultMargin && { defaultMarginPercent: margin === "" ? null : toNumber(margin) }),
     storeName: sanitizeStoreName(values.storeName),
     defaultLanguage: values.defaultLanguage as UpdateSettingInput["defaultLanguage"],
     defaultCountryCode: values.defaultCountryCode.trim(),

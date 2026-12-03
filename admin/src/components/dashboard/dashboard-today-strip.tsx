@@ -10,6 +10,7 @@ import { DASHBOARD_RISE_STEP_MS } from "@/constants/dashboard";
 import type { DashboardTodayStripProps } from "@/types/dashboard";
 import { owedTotal } from "@/lib/report-figures";
 import { toLocalDateString } from "@/lib/report-range";
+import { periodFigureLinks } from "@/lib/figure-links";
 
 const CARD_MOTION = "animate-rise transition duration-300 hover:-translate-y-0.5 hover:shadow-card-hover";
 
@@ -22,6 +23,11 @@ export function DashboardTodayStrip({ today }: DashboardTodayStripProps) {
   const { totals } = today;
   const todayDate = toLocalDateString(new Date());
   const todaysOrders = `/orders?${new URLSearchParams({ dateFrom: todayDate, dateTo: todayDate }).toString()}`;
+  const links = periodFigureLinks(
+    user,
+    { from: todayDate, to: todayDate },
+    { owedByCourier: Number(totals.pendingCollectionAmount) > 0 },
+  );
 
   const delay = (index: number) => ({ animationDelay: `${(index + 1) * DASHBOARD_RISE_STEP_MS}ms` });
 
@@ -41,7 +47,7 @@ export function DashboardTodayStrip({ today }: DashboardTodayStripProps) {
       />
       <StatCard
         name="received"
-        {...(can(user, "sales.view") && { href: "/sales", linkLabel: t("openSales") })}
+        {...(links.received && { href: links.received, linkLabel: t("openReceived") })}
         tone="success"
         icon={CircleCheck}
         label={t("receivedLabel")}
@@ -53,7 +59,7 @@ export function DashboardTodayStrip({ today }: DashboardTodayStripProps) {
       />
       <StatCard
         name="owed"
-        {...(can(user, "order.markCollected") && { href: "/orders/collection", linkLabel: t("openCollection") })}
+        {...(links.owed && { href: links.owed, linkLabel: t("openCollection") })}
         tone="warning"
         icon={Truck}
         label={t("owedLabel")}

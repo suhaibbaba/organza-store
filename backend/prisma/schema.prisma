@@ -1084,6 +1084,10 @@ model Setting {
   // POS: minutes without a tap before the till locks behind the passcode; 0 = never.
   posAutoLockMinutes Int @default(5)
 
+  // Reports: the margin assumed for a sold piece with no cost, so profit is an estimate rather than 100%.
+  // null = no estimate (such a piece counts at cost 0 and is flagged). Cost-derived: product.viewCost only (rule 19).
+  defaultMarginPercent Decimal? @db.Decimal(5, 2)
+
   updatedAt DateTime @updatedAt
 }
 

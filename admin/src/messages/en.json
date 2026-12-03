@@ -157,7 +157,8 @@
       "receivedLabel": "Received today",
       "owedLabel": "Owed from today",
       "openOrders": "Open today's orders",
-      "openCollection": "Open money still to collect"
+      "openCollection": "Open money still to collect",
+      "openReceived": "Open today's paid orders"
     },
     "drawer": {
       "title": "Cash drawer",
@@ -292,7 +293,8 @@
       "today": "Today",
       "chart": "Sales per day for the last seven days",
       "day": "{day}: {amount}",
-      "more": "See sales"
+      "more": "See sales",
+      "openDay": "Open the sales of {day}"
     },
     "recent": {
       "title": "Latest orders",
@@ -302,7 +304,8 @@
     "brief": {
       "choose": "Period",
       "fullReport": "Full report",
-      "netProfit": "Net profit"
+      "netProfit": "Net profit",
+      "openFigure": "Open {label}"
     },
     "todo": {
       "title": "To follow up",
@@ -381,7 +384,18 @@
       "removeFilter": "Remove filter: {name}",
       "exchange": "Exchanges only",
       "exchangeHint": "Sales whose pieces replaced pieces brought back.",
-      "chipExchange": "Exchanges"
+      "chipExchange": "Exchanges",
+      "discount": "Discount",
+      "discountHint": "Orders with a discount: on the whole order or on a piece.",
+      "discountAll": "All orders",
+      "discountOption": {
+        "ANY": "With a discount",
+        "ORDER": "Discount on the whole order",
+        "ITEM": "Discount on a piece"
+      },
+      "chipShipped": "With the courier",
+      "chipNotShipped": "Not shipped yet",
+      "clearAll": "Clear all"
     },
     "status": {
       "NEW": "New",
@@ -415,24 +429,30 @@
       "type": {
         "PERCENT": "Percentage",
         "AMOUNT": "Fixed amount",
-        "AMOUNT_currency": "Fixed amount {currency}"
+        "AMOUNT_currency": "Fixed amount {currency}",
+        "PRICE": "Price after discount"
       },
       "valueLabel": {
         "PERCENT": "Percentage",
         "AMOUNT": "Amount",
-        "AMOUNT_currency": "Amount ({currency})"
+        "AMOUNT_currency": "Amount ({currency})",
+        "PRICE": "Price after discount",
+        "PRICE_currency": "Price after discount ({currency})"
       },
       "valuePlaceholder": {
         "PERCENT": "e.g. 10",
-        "AMOUNT": "e.g. 20"
+        "AMOUNT": "e.g. 20",
+        "PRICE": "e.g. 120"
       },
       "invalid": {
         "PERCENT": "Enter a whole number between 0 and {max}.",
-        "AMOUNT": "Enter a whole number, up to {max}."
+        "AMOUNT": "Enter a whole number, up to {max}.",
+        "PRICE": "Enter a whole number below {max}."
       },
       "apply": "Apply discount",
       "remove": "Remove discount",
-      "percentValue": "{value}%"
+      "percentValue": "{value}%",
+      "priceOff": "Discount: {amount}"
     },
     "card": {
       "orderNumber": "Order {number}",
@@ -451,7 +471,9 @@
       "date": "Date",
       "total": "Total",
       "photos": "Photos",
-      "actions": "Actions"
+      "actions": "Actions",
+      "orderDiscount": "{amount} off the order",
+      "itemDiscount": "{amount} off pieces"
     },
     "empty": {
       "noOrdersTitle": "No orders yet",
@@ -731,7 +753,11 @@
         "oldest": "Oldest unpaid",
         "oldestDays": "{count, plural, =0 {Today} one {1 day} other {{count, number, plain} days}}",
         "overdue": "{count, plural, =0 {None older than {days} days} one {1 order older than {days} days} other {{count, number, plain} orders older than {days} days}}",
-        "none": "—"
+        "none": "—",
+        "showAll": "Show all money still owed",
+        "showWithCourier": "Show the orders with the courier",
+        "showNotShipped": "Show the orders not shipped yet",
+        "showOverdue": "Show the overdue orders, oldest first"
       },
       "empty": {
         "title": "Nothing outstanding",
@@ -873,7 +899,12 @@
       },
       "margin": "{value, number, percent} margin",
       "missingCost": "{count, plural, one {1 sold piece has} other {{count} sold pieces have}} no cost price, so the profit shown is higher than the real one.",
-      "owedSplit": "Courier {courier} · customers {customers}"
+      "owedSplit": "Courier {courier} · customers {customers}",
+      "soldGifts": "Plus gifts worth {amount} ({items, plural, one {1 piece} other {{items, number, plain} pieces}})",
+      "soldWithGifts": "Total with gifts {amount}",
+      "openSold": "Open the sales for this period",
+      "openReceived": "Open the paid orders in this period",
+      "openOwed": "Open the money still owed"
     },
     "channels": {
       "title": "By sales channel",
@@ -892,13 +923,13 @@
     },
     "returns": {
       "title": "Returns",
-      "amount": "Returned value",
-      "items": "Returned items",
-      "orders": "Across {count} orders",
       "empty": "No returns in this period.",
-      "amountHelp": "The value of what customers handed back in this period. The sales figures above already have it taken off.",
-      "itemsHelp": "How many items came back, and how many orders they came from.",
-      "ordersCount": "{count, plural, one {from 1 order} other {from {count} orders}}"
+      "amountHelp": "Pieces back in the shop from this period's sales. Exchanged ones were not refunded: the customer took other pieces instead, and those count as a new sale.",
+      "show": "Show the returns",
+      "refunded": "Refunded",
+      "refundedHint": "{count, plural, one {1 piece} other {{count, number, plain} pieces}} · money given back",
+      "exchanged": "Exchanged",
+      "exchangedHint": "{count, plural, one {1 piece} other {{count, number, plain} pieces}} · no money given back"
     },
     "empty": {
       "title": "No sales in this period",
@@ -920,7 +951,14 @@
       "receivedNet": "Net profit",
       "receivedHint": "Only sales already paid for. Expenses and gifts come off in full, because a bill is owed either way.",
       "help": "Sold, less what the stock cost, is gross profit. Less expenses and gifts, it is what the shop actually made.",
-      "overheads": "Expenses and gifts"
+      "overheads": "Expenses and gifts",
+      "giftsAtPrice": "Gifts (at item price)",
+      "marginBase": "Remaining",
+      "marginNet": "Net profit ({value, number, percent} of remaining)",
+      "marginHelp": "Profit comes from the margin in Settings: sales less gifts and expenses, then that percentage of what remains. Cost prices are not used.",
+      "openSold": "Open the Sales log for the same period in a new tab",
+      "openGifts": "Show the gifts",
+      "openExpenses": "Show the expenses"
     },
     "orders": {
       "title": "Orders",
@@ -933,7 +971,43 @@
       "product": "Product",
       "quantity": "Quantity",
       "revenue": "Sales",
-      "profit": "Profit"
+      "profit": "Profit",
+      "profitRate": "Profit ({value, number, percent})"
+    },
+    "giftsList": {
+      "title": "Gifts",
+      "description": "Pieces given away in this period, at their catalogue price.",
+      "product": "Product",
+      "quantity": "Qty",
+      "price": "Price",
+      "value": "Value",
+      "empty": "No gifts in this period."
+    },
+    "expensesList": {
+      "title": "Expenses",
+      "description": "Approved expenses in this period, newest first.",
+      "category": "Category",
+      "date": "Date",
+      "paidFrom": "Paid from",
+      "fromTill": "The till",
+      "notFromTill": "Not the till",
+      "amount": "Amount",
+      "empty": "No expenses in this period."
+    },
+    "returnsList": {
+      "title": "Returns",
+      "description": "Pieces back from this period's sales. Returns are counted by the date of the original sale.",
+      "product": "Product",
+      "order": "Order",
+      "quantity": "Back",
+      "kind": "Kind",
+      "amount": "Value",
+      "orderNumber": "Order #{number}",
+      "soldOn": "Sold {date}",
+      "exchanged": "{count, plural, one {1 piece swapped} other {{count, number, plain} pieces swapped}}",
+      "refunded": "{count, plural, one {1 piece refunded} other {{count, number, plain} pieces refunded}}",
+      "openOrder": "Open order #{number} in a new tab",
+      "empty": "No returns in this period."
     }
   },
   "products": {
@@ -1557,7 +1631,9 @@
       "labelSheetErrorHint": "Some A4 sheet numbers aren't valid. Switch the printer type back to the A4 sheet to fix them.",
       "saved": "Settings saved.",
       "posAutoLockMinutes": "Minutes before locking",
-      "posAutoLockMinutesHint": "After this many minutes without a tap the passcode is needed. 0 turns auto-lock off."
+      "posAutoLockMinutesHint": "After this many minutes without a tap the passcode is needed. 0 turns auto-lock off.",
+      "defaultMarginPercent": "Profit margin (%)",
+      "defaultMarginPercentHint": "When set, reports work out profit from it: (sales − gifts at item price − expenses) × this percentage, and cost prices are not used. Leave empty to work profit out from cost prices."
     },
     "sections": {
       "store-info": {
@@ -1587,6 +1663,10 @@
       "pos-lock": {
         "title": "POS lock",
         "description": "When the till locks itself after it is left unused."
+      },
+      "reports": {
+        "title": "Reports",
+        "description": "How reports work out profit when a piece has no cost price."
       }
     },
     "branding": {
@@ -2541,7 +2621,9 @@
       "cash": "From the drawer",
       "cashHint": "Paid in cash out of the till",
       "pending": "Awaiting approval",
-      "pendingHint": "{count, plural, =0 {Nothing waiting} one {{count} expense, not counted yet} other {{count} expenses, not counted yet}}"
+      "pendingHint": "{count, plural, =0 {Nothing waiting} one {{count} expense, not counted yet} other {{count} expenses, not counted yet}}",
+      "showApproved": "Show the approved expenses",
+      "showPending": "Show the expenses waiting for approval"
     },
     "breakdown": {
       "title": "By category",
@@ -2638,7 +2720,8 @@
     "stats": {
       "totalDebt": "Customers owe",
       "totalDebtHint": "Everything customers still owe on credit sales, across the whole shop. Money not yet in hand.",
-      "owingCount": "Customers owing"
+      "owingCount": "Customers owing",
+      "showOwing": "Show only customers who owe"
     },
     "search": {
       "label": "Search customers",
@@ -2755,7 +2838,8 @@
     "stats": {
       "totalOwed": "Owed to suppliers",
       "totalOwedHint": "Everything not yet paid on every invoice.",
-      "owingCount": "Suppliers owed"
+      "owingCount": "Suppliers owed",
+      "showOwing": "Show only suppliers we owe"
     },
     "search": {
       "label": "Search suppliers",
@@ -2889,7 +2973,12 @@
     "title": "Sales log",
     "subtitle": "Everything sold in the period, and every piece that left the shop.",
     "openOrders": "This period's orders",
-    "returns": "{count, plural, one {1 piece came back} other {{count, number, plain} pieces came back}} worth {amount}; already taken off the figures above.",
+    "orderDiscount": {
+      "label": "Order discounts",
+      "hint": "Taken off whole orders. Not spread over the items in the list below.",
+      "pieces": "Plus {amount} off single pieces, already inside each product in the list.",
+      "open": "Open the orders with a discount in this period"
+    },
     "empty": {
       "title": "Nothing sold in this period",
       "hint": "Pick another period to see what sold in it."
@@ -2905,7 +2994,11 @@
       "product": "Product",
       "quantity": "Quantity",
       "revenue": "Sales",
-      "profit": "Profit"
-    }
+      "beforeDiscount": "Before discount: {amount}",
+      "discount": "Discount: {amount}",
+      "profit": "Profit",
+      "profitRate": "Profit ({value, number, percent})"
+    },
+    "returnsSplit": "{refunded, plural, =0 {Nothing refunded} one {1 piece refunded} other {{refunded, number, plain} pieces refunded}} ({refundedAmount}), {exchanged, plural, =0 {nothing exchanged} one {1 piece exchanged} other {{exchanged, number, plain} pieces exchanged}} with no money back. The figures above count what the customers kept."
   }
 }

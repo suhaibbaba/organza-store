@@ -60,3 +60,6 @@ export const SCANNER_ELEMENT_ID = "pos-barcode-scanner";
 
 // Every sale starts as the everyday one: handed over in the shop, paid now.
 export const DEFAULT_CHECKOUT_CHOICE = { channel: "STORE", payment: "paid", gift: false } as const;
+
+// How a discount is typed at the till: a percentage, a sum off, or the price the customer pays (saved as a sum off).
+export const DISCOUNT_ENTRY_MODES = ["PERCENT", "AMOUNT", "PRICE"] as const;

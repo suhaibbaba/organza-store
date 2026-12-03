@@ -7,6 +7,8 @@ import { useSalesReportQuery } from "@/hooks/use-reports";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { DEFAULT_REPORT_RANGE, REPORT_RANGE_URL_PARAMS } from "@/constants/reports";
 import { rangeForPreset } from "@/lib/report-range";
+import { periodFigureLinks } from "@/lib/figure-links";
+import { useSession } from "@/components/providers/session-provider";
 import { PageContainer } from "@/components/layout/page-container";
 import { PageHeader } from "@/components/layout/page-header";
 import { ReportRangePicker } from "@/components/reports/report-range-picker";
@@ -30,6 +32,7 @@ export default function ReportsPage() {
 
 function ReportsPageContent() {
   const t = useTranslations("reports");
+  const { user } = useSession();
   const [filters, changeFilters] = useUrlFilters(DEFAULT_REPORT_RANGE, REPORT_RANGE_URL_PARAMS);
   const range = rangeForPreset(filters.preset, filters);
 
@@ -53,18 +56,26 @@ function ReportsPageContent() {
     if (isEmpty) {
       return <ReportEmpty />;
     }
+    // Each figure opens the list behind it, for the same dates.
+    const links = periodFigureLinks(user, range, {
+      owedByCourier: Number(data.totals.pendingCollectionAmount) > 0,
+    });
     return (
       <div className="flex flex-col gap-5">
-        <ReportHeadline totals={data.totals} />
+        <ReportHeadline totals={data.totals} gifts={data.gifts} links={links} />
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="flex min-w-0 flex-col gap-5">
-            {data.profit && <ReportProfitStatement profit={data.profit} />}
-            <ReportTopSellers byRevenue={data.topByRevenue} byQuantity={data.topByQuantity} />
+            {data.profit && <ReportProfitStatement profit={data.profit} range={range} />}
+            <ReportTopSellers
+              byRevenue={data.topByRevenue}
+              byQuantity={data.topByQuantity}
+              margin={data.totals.margin}
+            />
           </div>
           <div className="flex min-w-0 flex-col gap-5">
-            <ReportOrdersCard totals={data.totals} />
-            <ReportChannelsCard byChannel={data.byChannel} />
-            <ReportReturnsCard returns={data.returns} />
+            <ReportOrdersCard totals={data.totals} links={links} />
+            <ReportChannelsCard byChannel={data.byChannel} links={links} />
+            <ReportReturnsCard returns={data.returns} range={range} />
           </div>
         </div>
       </div>

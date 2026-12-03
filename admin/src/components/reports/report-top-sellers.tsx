@@ -16,7 +16,7 @@ function sellerKey(seller: TopSeller): string {
   return `${seller.productId ?? "none"}-${seller.variantId ?? "none"}`;
 }
 
-export function ReportTopSellers({ byRevenue, byQuantity }: ReportTopSellersProps) {
+export function ReportTopSellers({ byRevenue, byQuantity, margin }: ReportTopSellersProps) {
   const t = useTranslations("reports.topSellers");
   const locale = useLocale();
   const formatMoney = useMoneyFormatter();
@@ -100,10 +100,11 @@ export function ReportTopSellers({ byRevenue, byQuantity }: ReportTopSellersProp
       ? [
           {
             key: "profit",
-            header: "reports.table.profit",
+            header: margin === null || margin === undefined ? "reports.table.profit" : "reports.table.profitRate",
+            headerValues: margin === null || margin === undefined ? undefined : { value: Number(margin) / 100 },
             align: "numeric",
             render: (seller: TopSeller) => (
-              <span className="whitespace-nowrap">{seller.profit ? formatMoney(seller.profit) : ""}</span>
+              <span className="whitespace-nowrap tabular-nums">{seller.profit ? formatMoney(seller.profit) : ""}</span>
             ),
           } satisfies Column<TopSeller>,
         ]

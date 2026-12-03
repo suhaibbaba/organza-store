@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatMoney, money, roundMoney, ZERO_MONEY } from "@/lib/money";
 import { COUNTED_EXPENSE_APPROVAL_STATUS, PENDING_EXPENSE_APPROVAL_STATUS } from "@/constants";
-import type { AnyRecord, ExpenseAggregateRow, ExpenseSummary, ReportRange } from "@/types";
+import type { AnyRecord, ExpenseAggregateRow, ExpenseSummary, ReportExpense, ReportRange } from "@/types";
 
 // ============================================================================
 //  Expenses — what the shop spent.
@@ -34,6 +34,36 @@ export async function queryExpenseTotals(range: ReportRange): Promise<ExpenseAgg
       AND date < ${range.to}
   `;
   return rows[0];
+}
+
+// The expenses queryExpenseTotals adds up, one page at a time and newest first — the same rows, never a second rule.
+export async function listReportExpenses(
+  range: ReportRange,
+  page: number,
+  pageSize: number,
+): Promise<{ total: number; items: ReportExpense[] }> {
+  const where: Prisma.ExpenseWhereInput = { ...countedExpenseWhere(), date: { gte: range.from, lt: range.to } };
+  const [total, rows] = await Promise.all([
+    prisma.expense.count({ where }),
+    prisma.expense.findMany({
+      where,
+      include: { category: { select: { name: true } } },
+      orderBy: [{ date: "desc" }, { id: "asc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+  return {
+    total,
+    items: rows.map((row) => ({
+      id: row.id,
+      date: row.date.toISOString(),
+      category: row.category.name as ReportExpense["category"],
+      note: row.note,
+      amount: moneyText(row.amount),
+      paidInCash: row.paidInCash,
+    })),
+  };
 }
 
 export function expenseTotal(row: ExpenseAggregateRow | undefined): Prisma.Decimal {

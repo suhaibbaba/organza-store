@@ -14,17 +14,18 @@ interface NetTotalOrder {
   items: { lineTotal: Prisma.Decimal; quantity: number; returnedQuantity: number }[];
 }
 
+// A returned piece is worth its own price after its own discount; the order discount stays whole on the order.
 // The same arithmetic as the reports' per-line view, so a balance and a report never disagree; zero once cancelled or deleted.
 export function orderNetTotal(order: NetTotalOrder): Money {
   if (order.status === "CANCELLED" || order.deletedAt) {
     return ZERO_MONEY();
   }
-  const ratio = order.subtotal.isZero() ? money(1) : order.total.div(order.subtotal);
-  const net = order.items.reduce(
-    (sum, item) => sum.add(item.lineTotal.div(item.quantity).mul(item.quantity - item.returnedQuantity)),
+  const returned = order.items.reduce(
+    (sum, item) => sum.add(item.lineTotal.div(item.quantity).mul(item.returnedQuantity)),
     ZERO_MONEY(),
   );
-  return roundMoney(net.mul(ratio));
+  const net = roundMoney(order.total.sub(returned));
+  return net.lessThan(0) ? ZERO_MONEY() : net;
 }
 
 export function orderBalance(order: NetTotalOrder & { paidAmount: Prisma.Decimal }): Money {

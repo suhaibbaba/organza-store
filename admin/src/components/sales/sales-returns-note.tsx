@@ -14,7 +14,11 @@ export function SalesReturnsNote({ returns }: SalesReturnsNoteProps) {
   }
   return (
     <Alert tone="info" data-testid="sales-returns">
-      {t("returns", { count: returns.itemCount, amount: formatMoney(returns.amount) })}
+      {t("returnsSplit", {
+        refunded: returns.refundedItemCount,
+        refundedAmount: formatMoney(returns.refundedAmount),
+        exchanged: returns.exchangedItemCount,
+      })}
     </Alert>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Table, type Column, type TableSort, Typography } from "@store/ui";
 import type { OrderSummary } from "@store/shared/types/order";
 import type { Pagination } from "@store/shared/types/common";
@@ -27,6 +27,7 @@ interface OrderTableProps {
 
 export function OrderTable({ orders, meta, isRefreshing, sort, onPageChange, onPageSizeChange }: OrderTableProps) {
   const locale = useLocale();
+  const t = useTranslations("orders.table");
   const formatMoney = useMoneyFormatter();
   const menu = useOrderRowMenu();
 
@@ -80,10 +81,35 @@ export function OrderTable({ orders, meta, isRefreshing, sort, onPageChange, onP
       header: "orders.table.total",
       sortKey: "total",
       align: "numeric",
+      // The discounts sit under the price: the whole order's and the pieces' (already inside the price).
       render: (order) => (
-        <Typography variant="body" weight="medium" as="span" className="whitespace-nowrap tabular-nums">
-          {formatMoney(order.total)}
-        </Typography>
+        <div className="flex flex-col items-end gap-0.5">
+          <Typography variant="body" weight="medium" as="span" className="whitespace-nowrap tabular-nums">
+            {formatMoney(order.total)}
+          </Typography>
+          {Number(order.discountAmount) > 0 && (
+            <Typography
+              variant="caption"
+              tone="muted"
+              as="span"
+              className="whitespace-nowrap tabular-nums"
+              data-test-selector={`orders-order-discount-${order.id}`}
+            >
+              {t("orderDiscount", { amount: formatMoney(order.discountAmount) })}
+            </Typography>
+          )}
+          {Number(order.itemDiscountAmount) > 0 && (
+            <Typography
+              variant="caption"
+              tone="muted"
+              as="span"
+              className="whitespace-nowrap tabular-nums"
+              data-test-selector={`orders-item-discount-${order.id}`}
+            >
+              {t("itemDiscount", { amount: formatMoney(order.itemDiscountAmount) })}
+            </Typography>
+          )}
+        </div>
       ),
     },
     {

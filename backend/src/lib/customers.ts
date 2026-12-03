@@ -71,8 +71,8 @@ const STATS_CTE = Prisma.sql`
   open_credit AS (
     SELECT o."customerId" AS customer_id, o.id,
       GREATEST(
-        ROUND(SUM((oi."lineTotal" / oi.quantity) * (oi.quantity - oi."returnedQuantity"))
-          * (CASE WHEN o.subtotal = 0 THEN 1 ELSE o.total / o.subtotal END), 2) - o."paidAmount",
+        GREATEST(ROUND(o.total - SUM((oi."lineTotal" / oi.quantity) * oi."returnedQuantity"), 2), 0)
+          - o."paidAmount",
         0) AS owed
     FROM "Order" o
     JOIN "OrderItem" oi ON oi."orderId" = o.id

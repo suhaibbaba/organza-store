@@ -5,6 +5,12 @@ import type { UrlParams } from "@/types/urlFilters";
 export const REPORTS_SUMMARY_QUERY_KEY = ["reports", "salesSummary"] as const;
 export const REPORTS_DAILY_QUERY_KEY = ["reports", "dailySales"] as const;
 export const REPORTS_SALES_QUERY_KEY = "reports.sales";
+// The lists behind the profit statement's lines.
+export const REPORT_GIFT_ITEMS_QUERY_KEY = "reports.giftItems";
+export const REPORT_EXPENSES_QUERY_KEY = "reports.expenses";
+export const REPORT_RETURNED_ITEMS_QUERY_KEY = "reports.returnedItems";
+// A modal list is short: a page holds what fits without scrolling far on a phone.
+export const REPORT_LIST_PAGE_SIZE = 10;
 
 // Sales go stale fast; a minute spares a refetch per navigation without showing yesterday's number.
 export const REPORTS_STALE_TIME_MS = 60 * 1000;

@@ -84,3 +84,14 @@ export const soldItemsQuerySchema = z
   .refine(...RUNS_FORWARDS)
   .refine(...FITS_MAX_DAYS);
 export type SoldItemsQuery = z.infer<typeof soldItemsQuerySchema>;
+
+// GET /api/reports/gift-items and /api/reports/expenses — what makes up a profit-statement line, a page at a time.
+export const reportListQuerySchema = z
+  .object({
+    ...rangeFields,
+    page: z.coerce.number().int().min(1).default(DEFAULT_PAGE),
+    pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+  })
+  .refine(...RUNS_FORWARDS)
+  .refine(...FITS_MAX_DAYS);
+export type ReportListQuery = z.infer<typeof reportListQuerySchema>;

@@ -6,6 +6,7 @@ export const SETTINGS_SECTIONS = {
   regional: { icon: "globe", tone: "violet" },
   inventory: { icon: "package", tone: "amber" },
   "pos-lock": { icon: "lock", tone: "violet" },
+  reports: { icon: "trend-up", tone: "green" },
   labels: { icon: "barcode", tone: "green" },
   branding: { icon: "image", tone: "rose" },
   "sale-notifications": { icon: "bell", tone: "amber" },

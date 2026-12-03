@@ -13,7 +13,7 @@ import { EXPENSE_BREAKDOWN_LIMIT } from "@/constants/expenses";
 import type { ExpenseCategoryBreakdownProps, ExpenseSummaryCardsProps } from "@/types/expense";
 
 // Spent counts approved money only; what waits for approval is shown apart and never added in.
-export function ExpenseSummaryCards({ summary }: ExpenseSummaryCardsProps) {
+export function ExpenseSummaryCards({ summary, onShowStatus }: ExpenseSummaryCardsProps) {
   const t = useTranslations("expenses.summary");
   const formatMoney = useMoneyFormatter();
 
@@ -26,6 +26,7 @@ export function ExpenseSummaryCards({ summary }: ExpenseSummaryCardsProps) {
         label={t("total")}
         value={formatMoney(summary.total)}
         hint={t("count", { count: summary.count })}
+        {...(onShowStatus && { onOpen: () => onShowStatus("APPROVED"), linkLabel: t("showApproved") })}
       />
       <StatCard
         name="expenses-cash"
@@ -34,6 +35,7 @@ export function ExpenseSummaryCards({ summary }: ExpenseSummaryCardsProps) {
         label={t("cash")}
         value={formatMoney(summary.cashTotal)}
         hint={t("cashHint")}
+        {...(onShowStatus && { onOpen: () => onShowStatus("APPROVED"), linkLabel: t("showApproved") })}
       />
       <StatCard
         name="expenses-pending"
@@ -42,6 +44,7 @@ export function ExpenseSummaryCards({ summary }: ExpenseSummaryCardsProps) {
         label={t("pending")}
         value={formatMoney(summary.pendingAmount)}
         hint={t("pendingHint", { count: summary.pendingCount })}
+        {...(onShowStatus && { onOpen: () => onShowStatus("PENDING"), linkLabel: t("showPending") })}
       />
     </div>
   );

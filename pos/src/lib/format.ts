@@ -1,4 +1,4 @@
-import { DATE_FORMAT_BASE, NUMBER_FORMAT_BASE } from "@store/shared/constants/formatting";
+import { DATE_FORMAT_BASE, MONEY_FORMAT_BASE, NUMBER_FORMAT_BASE } from "@store/shared/constants/formatting";
 import { MONEY_DECIMAL_PLACES } from "@store/shared/constants/order";
 
 // Every figure starts from the shared formatting base, so the till, phone and labels show the same digits.
@@ -10,7 +10,7 @@ const PERCENT_RATIO_DIVISOR = 100;
 export function formatMoney(amount: string | number, currency: string, locale: string): string {
   const value = typeof amount === "string" ? Number(amount) : amount;
   try {
-    return new Intl.NumberFormat(locale, { ...NUMBER_FORMAT_BASE, style: "currency", currency }).format(value);
+    return new Intl.NumberFormat(locale, { ...MONEY_FORMAT_BASE, currency }).format(value);
   } catch {
     return `${value} ${currency}`;
   }
@@ -19,9 +19,7 @@ export function formatMoney(amount: string | number, currency: string, locale: s
 // The currency's symbol from the same formatter as prices, falling back to the code.
 export function currencySymbol(currency: string, locale: string): string {
   try {
-    const parts = new Intl.NumberFormat(locale, { ...NUMBER_FORMAT_BASE, style: "currency", currency }).formatToParts(
-      0,
-    );
+    const parts = new Intl.NumberFormat(locale, { ...MONEY_FORMAT_BASE, currency }).formatToParts(0);
     return parts.find((part) => part.type === "currency")?.value ?? currency;
   } catch {
     return currency;

@@ -197,23 +197,29 @@
       "type": {
         "PERCENT": "אחוז %",
         "AMOUNT": "סכום",
-        "AMOUNT_currency": "סכום {currency}"
+        "AMOUNT_currency": "סכום {currency}",
+        "PRICE": "מחיר אחרי הנחה"
       },
       "valueLabel": {
         "PERCENT": "הנחה (%)",
         "AMOUNT": "סכום ההנחה",
-        "AMOUNT_currency": "סכום ההנחה ({currency})"
+        "AMOUNT_currency": "סכום ההנחה ({currency})",
+        "PRICE": "מחיר אחרי הנחה",
+        "PRICE_currency": "מחיר אחרי הנחה ({currency})"
       },
       "valuePlaceholder": {
         "PERCENT": "לדוגמה: 10",
-        "AMOUNT": "לדוגמה: 20"
+        "AMOUNT": "לדוגמה: 20",
+        "PRICE": "לדוגמה: 120"
       },
       "invalid": {
         "PERCENT": "הזינו מספר שלם בין 0 ל-{max}.",
-        "AMOUNT": "הזינו מספר שלם, עד {max}."
+        "AMOUNT": "הזינו מספר שלם, עד {max}.",
+        "PRICE": "יש להזין מספר שלם הנמוך מ-{max}."
       },
       "apply": "החלת ההנחה",
-      "remove": "הסרת ההנחה"
+      "remove": "הסרת ההנחה",
+      "priceOff": "הנחה: {amount}"
     },
     "checkout": {
       "wholeSale": "המכירה כולה",
@@ -336,11 +342,11 @@
       "viewCart": "הצגת הסל וסיום המכירה",
       "scan": "סריקת ברקוד",
       "searchPlaceholder": "חיפוש לפי שם או ברקוד",
-      "searchPlaceholderShort": "חיפוש מוצר",
       "add": "הוספת {name} לסל",
       "addToCart": "הוספה לסל",
       "cartCount": "{count, plural, zero {הסל ריק} one {פריט אחד בסל} two {שני פריטים בסל} other {{count, number, plain} פריטים בסל}}",
-      "clearConfirmConsequence": "כל הפריטים וההנחות במכירה הזו יימחקו."
+      "clearConfirmConsequence": "כל הפריטים וההנחות במכירה הזו יימחקו.",
+      "scanShort": "סריקה"
     },
     "credit": {
       "title": "מכירה בהקפה",

@@ -139,6 +139,8 @@ function SuppliersPageContent() {
           <div className="grid grid-cols-2 gap-3 sm:max-w-xl sm:gap-4">
             <StatCard
               name="suppliers-total-owed"
+              onOpen={() => changeFilters({ owing: true, page: DEFAULT_PAGE })}
+              linkLabel={t("stats.showOwing")}
               icon={HandCoins}
               label={t("stats.totalOwed")}
               tooltip={t("stats.totalOwedHint")}
@@ -147,6 +149,8 @@ function SuppliersPageContent() {
             />
             <StatCard
               name="suppliers-owing"
+              onOpen={() => changeFilters({ owing: true, page: DEFAULT_PAGE })}
+              linkLabel={t("stats.showOwing")}
               icon={Truck}
               label={t("stats.owingCount")}
               value={String(meta.owingCount)}

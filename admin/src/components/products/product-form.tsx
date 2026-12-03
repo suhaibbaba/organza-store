@@ -324,7 +324,8 @@ export function ProductForm({ mode, product, onDiscard }: ProductFormProps) {
       setSavedProductId(productId);
       return;
     }
-    router.push(`/products/${productId}`);
+    // Replace, so "back" from the saved product never reopens the form.
+    router.replace(`/products/${productId}`);
   }
 
   async function handleRetryImages() {
@@ -463,7 +464,7 @@ export function ProductForm({ mode, product, onDiscard }: ProductFormProps) {
               <p>{t("awaitingApproval.detail", { count: awaitingApproval })}</p>
               <Button
                 className="w-full sm:w-auto sm:self-start"
-                onClick={() => router.push(`/products/${savedProductId}`)}
+                onClick={() => router.replace(`/products/${savedProductId}`)}
               >
                 {t("awaitingApproval.viewProduct")}
               </Button>
@@ -492,7 +493,7 @@ export function ProductForm({ mode, product, onDiscard }: ProductFormProps) {
                   variant="secondary"
                   disabled={isBusy}
                   className="w-full sm:w-auto sm:self-start"
-                  onClick={() => savedProductId && router.push(`/products/${savedProductId}`)}
+                  onClick={() => savedProductId && router.replace(`/products/${savedProductId}`)}
                 >
                   {t("partial.continue")}
                 </Button>

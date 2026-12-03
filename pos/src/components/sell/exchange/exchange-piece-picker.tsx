@@ -134,7 +134,7 @@ export function ExchangePiecePicker({ orderId, initialReturns, onBack, onConfirm
                       )}
                       <Typography variant="caption" tone="muted" className="tabular-nums">
                         {left > 0
-                          ? t("paidEach", { amount: formatMoney(unitPaid(order, item)), count: left })
+                          ? t("paidEach", { amount: formatMoney(unitPaid(item)), count: left })
                           : t("alreadyBack")}
                       </Typography>
                     </div>
