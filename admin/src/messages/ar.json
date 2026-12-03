@@ -381,7 +381,15 @@
       "removeFilter": "إزالة التصفية: {name}",
       "exchange": "الاستبدالات فقط",
       "exchangeHint": "بيعات قطعها بدل قطع رجعت.",
-      "chipExchange": "استبدالات"
+      "chipExchange": "استبدالات",
+      "discount": "الخصم",
+      "discountHint": "الطلبات التي فيها خصم: على الطلب كله أو على قطعة.",
+      "discountAll": "كل الطلبات",
+      "discountOption": {
+        "ANY": "فيها خصم",
+        "ORDER": "خصم على الطلب كله",
+        "ITEM": "خصم على قطعة"
+      }
     },
     "status": {
       "NEW": "جديد",
@@ -451,7 +459,9 @@
       "date": "التاريخ",
       "total": "المجموع",
       "photos": "الصور",
-      "actions": "إجراءات"
+      "actions": "إجراءات",
+      "orderDiscount": "خصم على الطلب {amount}",
+      "itemDiscount": "خصم على القطع {amount}"
     },
     "empty": {
       "noOrdersTitle": "لا توجد طلبات بعد",
@@ -873,7 +883,9 @@
       },
       "margin": "نسبة الربح {value, number, percent}",
       "missingCost": "{count, plural, one {قطعة مباعة واحدة بدون} two {قطعتان مباعتان بدون} few {{count} قطع مباعة بدون} many {{count} قطعة مباعة بدون} other {{count} قطعة مباعة بدون}} سعر تكلفة، فالربح المعروض أعلى من الحقيقي.",
-      "owedSplit": "التوصيل {courier} · الزبائن {customers}"
+      "owedSplit": "التوصيل {courier} · الزبائن {customers}",
+      "soldGifts": "وهدايا بقيمة {amount} ({items, plural, one {قطعة واحدة} two {قطعتان} few {{items, number, plain} قطع} many {{items, number, plain} قطعة} other {{items, number, plain} قطعة}})",
+      "soldWithGifts": "المجموع مع الهدايا {amount}"
     },
     "channels": {
       "title": "حسب مصدر البيع",
@@ -892,13 +904,13 @@
     },
     "returns": {
       "title": "المرتجعات",
-      "amount": "قيمة المرتجعات",
-      "items": "قطع مرتجعة",
-      "orders": "ضمن {count} طلب",
       "empty": "لا توجد مرتجعات في هذه الفترة.",
-      "amountHelp": "قيمة ما أعاده الزبائن في هذه الفترة. أرقام المبيعات أعلاه مطروح منها هذا المبلغ أصلًا.",
-      "itemsHelp": "كم قطعة رجعت، ومن كم طلب.",
-      "ordersCount": "{count, plural, zero {من دون طلبات} one {من طلب واحد} two {من طلبين} few {من {count} طلبات} many {من {count} طلبًا} other {من {count} طلب}}"
+      "amountHelp": "القطع التي رجعت إلى المحل من مبيعات هذه الفترة. المُستبدلة لم يُرجع ثمنها: الزبون أخذ قطعًا بدلها، وتلك تُحسب بيعًا جديدًا.",
+      "show": "عرض المرتجعات",
+      "refunded": "أُرجع ثمنها",
+      "refundedHint": "{count, plural, zero {لا قطع} one {قطعة واحدة} two {قطعتان} few {{count, number, plain} قطع} many {{count, number, plain} قطعة} other {{count, number, plain} قطعة}} · مال خرج من المحل",
+      "exchanged": "استُبدلت",
+      "exchangedHint": "{count, plural, zero {لا قطع} one {قطعة واحدة} two {قطعتان} few {{count, number, plain} قطع} many {{count, number, plain} قطعة} other {{count, number, plain} قطعة}} · لم يُرجع مال"
     },
     "empty": {
       "title": "لا توجد مبيعات في هذه الفترة",
@@ -920,7 +932,14 @@
       "receivedNet": "صافي الربح",
       "receivedHint": "المبيعات التي قُبض ثمنها فقط. تُخصم المصاريف والهدايا كاملة، لأن الفاتورة مستحقة في الحالتين.",
       "help": "المبيعات ناقص تكلفة البضاعة هي الربح الإجمالي، وبعد خصم المصاريف والهدايا يبقى ما ربحه المحل فعلًا.",
-      "overheads": "المصاريف والهدايا"
+      "overheads": "المصاريف والهدايا",
+      "giftsAtPrice": "الهدايا (بسعر القطع)",
+      "marginBase": "الباقي",
+      "marginNet": "صافي الربح ({value, number, percent} من الباقي)",
+      "marginHelp": "الربح محسوب من هامش الربح في الإعدادات: المبيعات ناقص الهدايا والمصاريف، ثم هذه النسبة من الباقي. أسعار التكلفة لا تُستعمل.",
+      "openSold": "فتح كشف المبيعات لنفس الفترة في تبويب جديد",
+      "openGifts": "عرض الهدايا",
+      "openExpenses": "عرض المصاريف"
     },
     "orders": {
       "title": "الطلبات",
@@ -933,7 +952,43 @@
       "product": "المنتج",
       "quantity": "الكمية",
       "revenue": "المبيعات",
-      "profit": "الربح"
+      "profit": "الربح",
+      "profitRate": "الربح ({value, number, percent})"
+    },
+    "giftsList": {
+      "title": "الهدايا",
+      "description": "القطع التي أُعطيت هدية في هذه الفترة، بسعرها في الكتالوج.",
+      "product": "المنتج",
+      "quantity": "الكمية",
+      "price": "السعر",
+      "value": "القيمة",
+      "empty": "لم تُعطَ هدايا في هذه الفترة."
+    },
+    "expensesList": {
+      "title": "المصاريف",
+      "description": "المصاريف الموافق عليها في هذه الفترة، الأحدث أولًا.",
+      "category": "البند",
+      "date": "التاريخ",
+      "paidFrom": "من أين دُفعت",
+      "fromTill": "من الدرج",
+      "notFromTill": "ليس من الدرج",
+      "amount": "المبلغ",
+      "empty": "لا مصاريف في هذه الفترة."
+    },
+    "returnsList": {
+      "title": "المرتجعات",
+      "description": "القطع التي رجعت من مبيعات هذه الفترة. تُحسب المرتجعات بتاريخ البيع الأصلي.",
+      "product": "المنتج",
+      "order": "الطلب",
+      "quantity": "رجع",
+      "kind": "النوع",
+      "amount": "القيمة",
+      "orderNumber": "طلب #{number}",
+      "soldOn": "بيع {date}",
+      "exchanged": "{count, plural, one {قطعة استُبدلت} two {قطعتان استُبدلتا} few {{count, number, plain} قطع استُبدلت} many {{count, number, plain} قطعة استُبدلت} other {{count, number, plain} قطعة استُبدلت}}",
+      "refunded": "{count, plural, one {قطعة أُرجع ثمنها} two {قطعتان أُرجع ثمنهما} few {{count, number, plain} قطع أُرجع ثمنها} many {{count, number, plain} قطعة أُرجع ثمنها} other {{count, number, plain} قطعة أُرجع ثمنها}}",
+      "openOrder": "فتح الطلب #{number} في تبويب جديد",
+      "empty": "لا مرتجعات في هذه الفترة."
     }
   },
   "products": {
@@ -1557,7 +1612,9 @@
       "labelSheetErrorHint": "بعض أرقام ورقة A4 غير صحيحة. أعِد نوع الطابعة إلى ورقة A4 لتصحيحها.",
       "saved": "تم حفظ الإعدادات.",
       "posAutoLockMinutes": "دقائق قبل القفل",
-      "posAutoLockMinutesHint": "بعد هذه الدقائق دون لمس يُطلب رمز الدخول. 0 يوقف القفل التلقائي."
+      "posAutoLockMinutesHint": "بعد هذه الدقائق دون لمس يُطلب رمز الدخول. 0 يوقف القفل التلقائي.",
+      "defaultMarginPercent": "هامش الربح (%)",
+      "defaultMarginPercentHint": "إذا كتبت نسبة، يُحسب الربح في التقارير منها: (المبيعات − الهدايا بسعر القطع − المصاريف) × النسبة، ولا تُستعمل أسعار التكلفة. اتركه فارغًا لحساب الربح من أسعار التكلفة."
     },
     "sections": {
       "store-info": {
@@ -1587,6 +1644,10 @@
       "pos-lock": {
         "title": "قفل نقطة البيع",
         "description": "متى تُقفل نقطة البيع إذا تُركت دون استخدام."
+      },
+      "reports": {
+        "title": "التقارير",
+        "description": "كيف تحسب التقارير الربح عندما لا يكون للقطعة سعر تكلفة."
       }
     },
     "branding": {
@@ -2889,7 +2950,12 @@
     "title": "كشف المبيعات",
     "subtitle": "كل ما بيع في الفترة، والبضاعة التي خرجت قطعةً قطعة.",
     "openOrders": "طلبات هذه الفترة",
-    "returns": "{count, plural, one {رجعت قطعة واحدة} two {رجعت قطعتان} few {رجعت {count} قطع} many {رجعت {count} قطعة} other {رجعت {count} قطعة}} بقيمة {amount}، وهي مخصومة من الأرقام أعلاه.",
+    "orderDiscount": {
+      "label": "خصم على الطلبات",
+      "hint": "خصم أُعطي على الطلب كله. لا يُوزَّع على القطع في القائمة تحت.",
+      "pieces": "وخصم على القطع {amount}، محسوب داخل كل منتج في القائمة.",
+      "open": "فتح الطلبات التي فيها خصم في هذه الفترة"
+    },
     "empty": {
       "title": "لم يُبع شيء في هذه الفترة",
       "hint": "اختر فترة أخرى لترى ما بيع فيها."
@@ -2905,7 +2971,11 @@
       "product": "المنتج",
       "quantity": "الكمية",
       "revenue": "المبيعات",
-      "profit": "الربح"
-    }
+      "beforeDiscount": "قبل الخصم: {amount}",
+      "discount": "الخصم: {amount}",
+      "profit": "الربح",
+      "profitRate": "الربح ({value, number, percent})"
+    },
+    "returnsSplit": "{refunded, plural, zero {لم يُرجع ثمن أي قطعة} one {أُرجع ثمن قطعة واحدة} two {أُرجع ثمن قطعتين} few {أُرجع ثمن {refunded, number, plain} قطع} many {أُرجع ثمن {refunded, number, plain} قطعة} other {أُرجع ثمن {refunded, number, plain} قطعة}} ({refundedAmount})، و{exchanged, plural, zero {لم تُستبدل أي قطعة} one {استُبدلت قطعة واحدة} two {استُبدلت قطعتان} few {استُبدلت {exchanged, number, plain} قطع} many {استُبدلت {exchanged, number, plain} قطعة} other {استُبدلت {exchanged, number, plain} قطعة}} بلا إرجاع مال. الأرقام أعلاه تحسب ما بقي مع الزبائن."
   }
 }

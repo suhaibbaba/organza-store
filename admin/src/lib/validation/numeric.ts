@@ -56,3 +56,10 @@ export function boundedIntegerField(min: number, max: number) {
 export function boundedDecimalField(min: number, max: number) {
   return requiredDecimalField.refine(isWithin(min, max), { message: ERROR_CODES.VALIDATION_OUT_OF_RANGE });
 }
+
+// Empty is allowed (the setting is off); anything typed must be a number within the bounds.
+export function optionalBoundedDecimalField(min: number, max: number) {
+  return optionalDecimalField.refine((value) => value.trim() === "" || isWithin(min, max)(value), {
+    message: ERROR_CODES.VALIDATION_OUT_OF_RANGE,
+  });
+}

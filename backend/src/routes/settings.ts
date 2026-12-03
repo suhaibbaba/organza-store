@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { can } from "@store/shared/lib/permissions";
 import { AuditAction, type Setting } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/lib/money";
@@ -25,7 +26,8 @@ async function getOrCreateSettings() {
 }
 
 // An allow-list, never a spread: a new Setting column must be added here, which is when to ask who may see it.
-function serializeSetting(setting: Setting) {
+// `canViewCost`: the assumed margin is cost-derived (rule 19), so it is left out, not nulled, for anyone else.
+function serializeSetting(setting: Setting, canViewCost: boolean) {
   return {
     id: setting.id,
     storeName: setting.storeName,
@@ -55,6 +57,9 @@ function serializeSetting(setting: Setting) {
     saleNotificationMode: setting.saleNotificationMode,
     saleNotificationMinAmount: formatMoney(setting.saleNotificationMinAmount),
     posAutoLockMinutes: setting.posAutoLockMinutes,
+    ...(canViewCost && {
+      defaultMarginPercent: formatMoney(setting.defaultMarginPercent),
+    }),
 
     updatedAt: setting.updatedAt,
   };
@@ -62,8 +67,8 @@ function serializeSetting(setting: Setting) {
 
 router.get(
   "/",
-  asyncHandler(async (_req, res) => {
-    sendOk(res, serializeSetting(await getOrCreateSettings()));
+  asyncHandler(async (req, res) => {
+    sendOk(res, serializeSetting(await getOrCreateSettings(), can(req.user!, "product.viewCost")));
   }),
 );
 
@@ -74,6 +79,11 @@ router.patch(
   asyncHandler(async (req, res) => {
     const existing = await getOrCreateSettings();
     const body = req.body as UpdateSettingInput;
+    const canViewCost = can(req.user!, "product.viewCost");
+    // settings.manage alone does not reach a cost-derived figure (rule 19).
+    if (body.defaultMarginPercent !== undefined && !canViewCost) {
+      throw new AppError(403, ERROR_CODES.FORBIDDEN);
+    }
 
     const effectiveSupported = body.supportedLanguages ?? existing.supportedLanguages;
     const effectiveDefault = body.defaultLanguage ?? existing.defaultLanguage;
@@ -107,6 +117,7 @@ router.patch(
         saleNotificationMode: body.saleNotificationMode,
         saleNotificationMinAmount: body.saleNotificationMinAmount,
         posAutoLockMinutes: body.posAutoLockMinutes,
+        defaultMarginPercent: body.defaultMarginPercent,
       },
     });
 
@@ -119,7 +130,7 @@ router.patch(
       newValue: updated,
     });
 
-    sendOk(res, serializeSetting(updated));
+    sendOk(res, serializeSetting(updated, canViewCost));
   }),
 );
 
@@ -155,7 +166,7 @@ function brandFileRoutes(
         oldValue: { [field]: existing[field] },
         newValue: { [field]: updated[field] },
       });
-      sendOk(res, serializeSetting(updated));
+      sendOk(res, serializeSetting(updated, can(req.user!, "product.viewCost")));
     }),
   );
 
@@ -176,7 +187,7 @@ function brandFileRoutes(
           newValue: { [field]: null },
         });
       }
-      sendOk(res, serializeSetting(updated));
+      sendOk(res, serializeSetting(updated, can(req.user!, "product.viewCost")));
     }),
   );
 }

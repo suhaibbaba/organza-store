@@ -111,7 +111,11 @@ function serializePreviewItem(item: AnyRecord) {
   };
 }
 
-export function serializeOrderSummary(order: AnyRecord, outstanding?: Map<string, string>) {
+export function serializeOrderSummary(
+  order: AnyRecord,
+  outstanding?: Map<string, string>,
+  itemDiscounts?: Map<string, string>,
+) {
   return {
     id: order.id,
     orderNumber: order.orderNumber,
@@ -128,6 +132,7 @@ export function serializeOrderSummary(order: AnyRecord, outstanding?: Map<string
     paidAmount: formatMoney(order.paidAmount?.toString()) ?? zeroMoneyText(),
     subtotal: formatMoney(order.subtotal?.toString()),
     discountAmount: formatMoney(order.discountAmount?.toString()),
+    itemDiscountAmount: formatMoney(itemDiscounts?.get(order.id) ?? "0"),
     total: formatMoney(order.total?.toString()),
     // Net of partial returns; only an order still waiting for its money has one.
     outstanding: order.paymentStatus === "PENDING_COLLECTION" ? (outstanding?.get(order.id) ?? formatMoney("0")) : null,

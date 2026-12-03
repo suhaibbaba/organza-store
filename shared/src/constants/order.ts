@@ -6,6 +6,9 @@ export const ORDER_CHANNELS = ["STORE", "WHATSAPP", "WEBSITE"] as const;
 // What the order IS, a separate axis from channel so reporting can drop gifts from sales without dropping STORE.
 export const ORDER_TYPES = ["SALE", "GIFT"] as const;
 
+// The orders list's discount filter: any discount, one on the whole order, or one on a single piece.
+export const ORDER_DISCOUNT_FILTERS = ["ANY", "ORDER", "ITEM"] as const;
+
 export const SALE_ORDER_TYPE = "SALE";
 export const GIFT_ORDER_TYPE = "GIFT";
 

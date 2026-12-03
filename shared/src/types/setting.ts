@@ -34,6 +34,9 @@ export interface Setting {
   saleNotificationMinAmount: string;
   // POS: minutes without a tap before the till locks behind the passcode; 0 = never.
   posAutoLockMinutes: number;
+  // Reports' assumed margin for a piece sold without a cost, 2dp string; null = off.
+  // Only sent with product.viewCost (rule 19): absent, not null, for everyone else.
+  defaultMarginPercent?: string | null;
   updatedAt: string;
 }
 

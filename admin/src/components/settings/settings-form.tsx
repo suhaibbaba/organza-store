@@ -15,6 +15,7 @@ import { useTranslateError } from "@/hooks/use-translate-error";
 import { useSaveSettingsMutation } from "@/hooks/use-settings";
 import {
   settingsFormSchema,
+  canEditDefaultMargin,
   settingsToFormValues,
   toUpdatePayload,
   type SettingsFormValues,
@@ -95,6 +96,7 @@ export function SettingsForm({ setting }: { setting: Setting }) {
   const [images, setImages] = useState<BrandImageChanges>(NO_IMAGE_CHANGES);
   const imagesRef = useRef(images);
   const save = useSaveSettingsMutation();
+  const showDefaultMargin = canEditDefaultMargin(setting);
 
   const {
     register,
@@ -164,7 +166,7 @@ export function SettingsForm({ setting }: { setting: Setting }) {
   async function onSubmit(values: SettingsFormValues) {
     try {
       await save.mutateAsync({
-        payload: isDirty ? toUpdatePayload(values) : null,
+        payload: isDirty ? toUpdatePayload(values, showDefaultMargin) : null,
         images,
         onImageSaved: (kind) => setImage(kind, null),
       });
@@ -305,6 +307,29 @@ export function SettingsForm({ setting }: { setting: Setting }) {
               </FormField>
             </div>
           </SettingsSection>
+
+          {/* Cost-derived (rule 19): only rendered when the API sent it, i.e. with product.viewCost. */}
+          {showDefaultMargin && (
+            <SettingsSection name="reports" forceOpen={!!errors.defaultMarginPercent}>
+              <div className="grid grid-cols-1 sm:grid-cols-2">
+                <FormField
+                  label="settings.form.defaultMarginPercent"
+                  htmlFor="defaultMarginPercent"
+                  note="settings.form.defaultMarginPercentHint"
+                  error={errors.defaultMarginPercent}
+                  errorKey={fieldErrorKey(errors.defaultMarginPercent)}
+                >
+                  <NumericInput
+                    id="defaultMarginPercent"
+                    allowDecimal
+                    placeholder="40"
+                    aria-invalid={!!errors.defaultMarginPercent}
+                    {...register("defaultMarginPercent")}
+                  />
+                </FormField>
+              </div>
+            </SettingsSection>
+          )}
 
           <SettingsSection name="labels" forceOpen={labelsHaveError}>
             <div className="grid grid-cols-1 sm:grid-cols-2">

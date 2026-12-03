@@ -27,11 +27,9 @@ export function returnableQuantity(item: Pick<OrderItem, "quantity" | "returnedQ
   return Math.max(0, item.quantity - item.returnedQuantity);
 }
 
-// What one piece was really sold for: its line share of the sale's total, every discount applied.
-export function unitPaid(order: Pick<Order, "subtotal" | "total">, item: Pick<OrderItem, "lineTotal" | "quantity">) {
-  const subtotal = toCents(order.subtotal);
-  const ratio = subtotal === 0 ? 1 : toCents(order.total) / subtotal;
-  return fromCents(Math.round((toCents(item.lineTotal) / Math.max(1, item.quantity)) * ratio));
+// What one piece is worth back: its own price after its own discount; an order discount stays on the order.
+export function unitPaid(item: Pick<OrderItem, "lineTotal" | "quantity">) {
+  return fromCents(Math.round(toCents(item.lineTotal) / Math.max(1, item.quantity)));
 }
 
 // A long run of digits or a SKU is a piece's code; anything else is an order number, a name or a phone.

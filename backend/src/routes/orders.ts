@@ -224,6 +224,16 @@ router.get(
       };
     }
 
+    // Who got a discount, and how: on the whole order, on a single piece, or either. An AND of its own,
+    // so the piece condition never replaces the item-code one above.
+    if (query.discount) {
+      const onOrder: Prisma.OrderWhereInput = { discountAmount: { gt: 0 } };
+      const onPiece: Prisma.OrderWhereInput = { items: { some: { discountAmount: { gt: 0 } } } };
+      const discountWhere =
+        query.discount === "ORDER" ? onOrder : query.discount === "ITEM" ? onPiece : { OR: [onOrder, onPiece] };
+      where.AND = [discountWhere];
+    }
+
     // A cancelled or fully returned sale owes nothing and must not pad the outstanding-money list.
     if (query.collectableOnly) {
       const collectable = [...COLLECTABLE_ORDER_STATUSES] as OrderStatus[];
@@ -275,13 +285,24 @@ router.get(
       }),
     ]);
 
-    const outstanding = await queryOutstandingByOrder(
-      orders.filter((order) => order.paymentStatus === "PENDING_COLLECTION").map((order) => order.id),
+    const [outstanding, itemDiscounts] = await Promise.all([
+      queryOutstandingByOrder(
+        orders.filter((order) => order.paymentStatus === "PENDING_COLLECTION").map((order) => order.id),
+      ),
+      // Discounts on single pieces, added up per order, so the list can show them beside the order's own.
+      prisma.orderItem.groupBy({
+        by: ["orderId"],
+        where: { orderId: { in: orders.map((order) => order.id) }, discountAmount: { gt: 0 } },
+        _sum: { discountAmount: true },
+      }),
+    ]);
+    const itemDiscountByOrder = new Map(
+      itemDiscounts.map((row) => [row.orderId, row._sum.discountAmount?.toString() ?? "0"]),
     );
 
     sendOk(
       res,
-      orders.map((order) => serializeOrderSummary(order, outstanding)),
+      orders.map((order) => serializeOrderSummary(order, outstanding, itemDiscountByOrder)),
       {
         page: query.page,
         pageSize: query.pageSize,

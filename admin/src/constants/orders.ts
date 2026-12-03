@@ -1,7 +1,13 @@
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE } from "@store/shared/constants/pagination";
 import type { IconName, SectionTone } from "@store/ui";
 import type { OrderListFilters } from "@/types/order";
-import { ORDER_CHANNELS, ORDER_SORT_FIELDS, ORDER_STATUSES, PAYMENT_STATUSES } from "@store/shared/constants/order";
+import {
+  ORDER_CHANNELS,
+  ORDER_DISCOUNT_FILTERS,
+  ORDER_SORT_FIELDS,
+  ORDER_STATUSES,
+  PAYMENT_STATUSES,
+} from "@store/shared/constants/order";
 import { SORT_DIRECTIONS } from "@store/shared/constants/pagination";
 import { urlParam } from "@/lib/url-filters";
 import type { UrlParams } from "@/types/urlFilters";
@@ -24,6 +30,7 @@ export const DEFAULT_ORDER_FILTERS: OrderListFilters = {
   collectableOnly: false,
   hasQuickSale: false,
   isExchange: false,
+  discount: null,
   dateFrom: "",
   dateTo: "",
   sortBy: "createdAt",
@@ -103,6 +110,7 @@ export const ORDER_LIST_URL_PARAMS: UrlParams<OrderListFilters> = {
   collectableOnly: urlParam.fixed(),
   hasQuickSale: urlParam.flag(),
   isExchange: urlParam.flag(),
+  discount: urlParam.optionalOneOf(ORDER_DISCOUNT_FILTERS),
   dateFrom: urlParam.text(),
   dateTo: urlParam.text(),
   sortBy: urlParam.oneOf(ORDER_SORT_FIELDS),

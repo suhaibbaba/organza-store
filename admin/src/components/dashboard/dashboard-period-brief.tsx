@@ -49,8 +49,10 @@ export function DashboardPeriodBrief({ summary }: DashboardPeriodBriefProps) {
         [t("profitAll.label"), profit.netProfit],
         [t("profitReceived.label"), profit.receivedNetProfit],
       );
-      if (profit.netMargin !== null) {
-        rows.push([t("margin.label"), profit.netMargin]);
+      // With the shop's margin set, the rate is that figure, as on the Reports statement.
+      const margin = profit.marginPercent ?? profit.netMargin;
+      if (margin !== null) {
+        rows.push([t("margin.label"), margin]);
       }
     }
     downloadCsv(exportFilename(period, new Date()), toCsv(rows));

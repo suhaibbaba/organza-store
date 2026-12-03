@@ -7,7 +7,14 @@ import type { I18n, Pagination } from "@store/shared/types/common";
 import type { ListOrdersQuery } from "@store/shared/schemas/order";
 import type { OrderFormSectionName } from "@/constants/orders";
 import type { OrderCustomerFormValues } from "@/lib/validation/order-form";
-import type { DiscountType, OrderChannel, OrderStatus, OrderSummary, PaymentStatus } from "@store/shared/types/order";
+import type {
+  DiscountType,
+  OrderChannel,
+  OrderDiscountFilter,
+  OrderStatus,
+  OrderSummary,
+  PaymentStatus,
+} from "@store/shared/types/order";
 
 // Mirrors ListOrdersQuery, but keeps "unset" distinct from the schema defaults and dates as yyyy-mm-dd.
 export interface OrderListFilters {
@@ -21,6 +28,8 @@ export interface OrderListFilters {
   hasQuickSale: boolean;
   // Only exchanges' new orders (spec.md "Exchanges"); false lists everything.
   isExchange: boolean;
+  // Only orders with a discount of this kind; null lists everything.
+  discount: OrderDiscountFilter | null;
   dateFrom: string;
   dateTo: string;
   sortBy: ListOrdersQuery["sortBy"];
@@ -135,6 +144,7 @@ export interface OrderFiltersValue {
   paymentStatus: OrderListFilters["paymentStatus"];
   hasQuickSale: boolean;
   isExchange: boolean;
+  discount: OrderListFilters["discount"];
   dateFrom: string;
   dateTo: string;
 }

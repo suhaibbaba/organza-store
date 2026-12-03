@@ -42,6 +42,8 @@ function SalesPageContent() {
   const isEmpty =
     period.data !== undefined && period.data.totals.orderCount === 0 && period.data.returns.itemCount === 0;
   const ordersHref = `/orders?${new URLSearchParams({ dateFrom: range.from, dateTo: range.to }).toString()}`;
+  // The orders behind the discount card, for the same dates; the orders screen switches order/piece itself.
+  const discountOrdersHref = `/orders?${new URLSearchParams({ discount: "ANY", dateFrom: range.from, dateTo: range.to }).toString()}`;
 
   function changeRange(next: ReportRangeValue) {
     changeFilters({
@@ -79,7 +81,12 @@ function SalesPageContent() {
     }
     return (
       <div className="flex flex-col gap-5">
-        <ReportHeadline totals={period.data.totals} />
+        <ReportHeadline
+          totals={period.data.totals}
+          gifts={period.data.gifts}
+          showOrderDiscount
+          discountHref={can(user, "order.view") ? discountOrdersHref : undefined}
+        />
         <SalesReturnsNote returns={period.data.returns} />
         {list.data ? (
           <SoldItemsTable
@@ -90,6 +97,7 @@ function SalesPageContent() {
             onSortChange={(sortBy) => changeFilters({ sortBy, page: DEFAULT_PAGE })}
             onPageChange={(page) => changeFilters({ page })}
             onPageSizeChange={(pageSize) => changeFilters({ pageSize, page: DEFAULT_PAGE })}
+            margin={period.data.totals.margin}
           />
         ) : (
           <Skeleton className="h-96 rounded-card" />

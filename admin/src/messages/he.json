@@ -381,7 +381,15 @@
       "removeFilter": "הסרת סינון: {name}",
       "exchange": "החלפות בלבד",
       "exchangeHint": "מכירות שהפריטים שלהן החליפו פריטים שהוחזרו.",
-      "chipExchange": "החלפות"
+      "chipExchange": "החלפות",
+      "discount": "הנחה",
+      "discountHint": "הזמנות עם הנחה: על כל ההזמנה או על פריט.",
+      "discountAll": "כל ההזמנות",
+      "discountOption": {
+        "ANY": "עם הנחה",
+        "ORDER": "הנחה על כל ההזמנה",
+        "ITEM": "הנחה על פריט"
+      }
     },
     "status": {
       "NEW": "חדשה",
@@ -451,7 +459,9 @@
       "date": "תאריך",
       "total": "סכום",
       "photos": "תמונות",
-      "actions": "פעולות"
+      "actions": "פעולות",
+      "orderDiscount": "הנחה על ההזמנה {amount}",
+      "itemDiscount": "הנחה על פריטים {amount}"
     },
     "empty": {
       "noOrdersTitle": "אין הזמנות עדיין",
@@ -873,7 +883,9 @@
       },
       "margin": "שיעור רווח {value, number, percent}",
       "missingCost": "{count, plural, one {לפריט אחד שנמכר אין} other {ל־{count} פריטים שנמכרו אין}} מחיר עלות, ולכן הרווח המוצג גבוה מהאמיתי.",
-      "owedSplit": "שליחויות {courier} · לקוחות {customers}"
+      "owedSplit": "שליחויות {courier} · לקוחות {customers}",
+      "soldGifts": "ועוד מתנות בשווי {amount} ({items, plural, one {פריט אחד} other {{items, number, plain} פריטים}})",
+      "soldWithGifts": "סה״כ עם מתנות {amount}"
     },
     "channels": {
       "title": "לפי ערוץ מכירה",
@@ -892,13 +904,13 @@
     },
     "returns": {
       "title": "החזרות",
-      "amount": "שווי ההחזרות",
-      "items": "פריטים שהוחזרו",
-      "orders": "מתוך {count} הזמנות",
       "empty": "אין החזרות בתקופה זו.",
-      "amountHelp": "השווי של מה שלקוחות החזירו בתקופה זו. נתוני המכירות שלמעלה כבר מנוכים בו.",
-      "itemsHelp": "כמה פריטים חזרו, ומכמה הזמנות.",
-      "ordersCount": "{count, plural, one {מהזמנה אחת} other {מ־{count} הזמנות}}"
+      "amountHelp": "פריטים שחזרו לחנות ממכירות התקופה. פריטים שהוחלפו לא הוחזר עליהם כסף: הלקוח לקח פריטים אחרים, והם נספרים כמכירה חדשה.",
+      "show": "הצגת ההחזרות",
+      "refunded": "הוחזר כסף",
+      "refundedHint": "{count, plural, one {פריט אחד} other {{count, number, plain} פריטים}} · כסף שיצא מהחנות",
+      "exchanged": "הוחלפו",
+      "exchangedHint": "{count, plural, one {פריט אחד} other {{count, number, plain} פריטים}} · לא הוחזר כסף"
     },
     "empty": {
       "title": "אין מכירות בתקופה זו",
@@ -920,7 +932,14 @@
       "receivedNet": "רווח נקי",
       "receivedHint": "רק מכירות ששולמו. ההוצאות והמתנות יורדות במלואן, כי החשבון חייב בכל מקרה.",
       "help": "המכירות פחות עלות הסחורה הן הרווח הגולמי; אחרי הוצאות ומתנות נשאר מה שהחנות הרוויחה באמת.",
-      "overheads": "הוצאות ומתנות"
+      "overheads": "הוצאות ומתנות",
+      "giftsAtPrice": "מתנות (במחיר הפריט)",
+      "marginBase": "נשאר",
+      "marginNet": "רווח נקי ({value, number, percent} מהנשאר)",
+      "marginHelp": "הרווח מחושב לפי שולי הרווח בהגדרות: המכירות פחות מתנות והוצאות, ואז האחוז הזה מהנשאר. מחירי עלות לא משמשים.",
+      "openSold": "פתיחת יומן המכירות לאותה תקופה בכרטיסייה חדשה",
+      "openGifts": "הצגת המתנות",
+      "openExpenses": "הצגת ההוצאות"
     },
     "orders": {
       "title": "הזמנות",
@@ -933,7 +952,43 @@
       "product": "מוצר",
       "quantity": "כמות",
       "revenue": "מכירות",
-      "profit": "רווח"
+      "profit": "רווח",
+      "profitRate": "רווח ({value, number, percent})"
+    },
+    "giftsList": {
+      "title": "מתנות",
+      "description": "פריטים שניתנו במתנה בתקופה הזו, במחיר הקטלוג.",
+      "product": "מוצר",
+      "quantity": "כמות",
+      "price": "מחיר",
+      "value": "שווי",
+      "empty": "לא ניתנו מתנות בתקופה הזו."
+    },
+    "expensesList": {
+      "title": "הוצאות",
+      "description": "הוצאות מאושרות בתקופה הזו, מהחדשה לישנה.",
+      "category": "סעיף",
+      "date": "תאריך",
+      "paidFrom": "שולם מ",
+      "fromTill": "מהקופה",
+      "notFromTill": "לא מהקופה",
+      "amount": "סכום",
+      "empty": "אין הוצאות בתקופה הזו."
+    },
+    "returnsList": {
+      "title": "החזרות",
+      "description": "פריטים שחזרו ממכירות התקופה הזו. החזרות נספרות לפי תאריך המכירה המקורית.",
+      "product": "מוצר",
+      "order": "הזמנה",
+      "quantity": "חזר",
+      "kind": "סוג",
+      "amount": "שווי",
+      "orderNumber": "הזמנה #{number}",
+      "soldOn": "נמכר {date}",
+      "exchanged": "{count, plural, one {פריט אחד הוחלף} other {{count, number, plain} פריטים הוחלפו}}",
+      "refunded": "{count, plural, one {פריט אחד הוחזר כסף} other {{count, number, plain} פריטים הוחזר כסף}}",
+      "openOrder": "פתיחת הזמנה #{number} בכרטיסייה חדשה",
+      "empty": "אין החזרות בתקופה הזו."
     }
   },
   "products": {
@@ -1557,7 +1612,9 @@
       "labelSheetErrorHint": "חלק מהמספרים של דף A4 אינם תקינים. החזר את סוג המדפסת לדף A4 כדי לתקן אותם.",
       "saved": "ההגדרות נשמרו.",
       "posAutoLockMinutes": "דקות עד לנעילה",
-      "posAutoLockMinutesHint": "אחרי מספר הדקות הזה בלי מגע יידרש קוד הגישה. 0 מבטל את הנעילה האוטומטית."
+      "posAutoLockMinutesHint": "אחרי מספר הדקות הזה בלי מגע יידרש קוד הגישה. 0 מבטל את הנעילה האוטומטית.",
+      "defaultMarginPercent": "שולי רווח (%)",
+      "defaultMarginPercentHint": "כשמוגדר, הדוחות מחשבים ממנו את הרווח: (מכירות − מתנות במחיר הפריט − הוצאות) × האחוז, ומחירי עלות לא משמשים. השאירו ריק כדי לחשב רווח ממחירי עלות."
     },
     "sections": {
       "store-info": {
@@ -1587,6 +1644,10 @@
       "pos-lock": {
         "title": "נעילת הקופה",
         "description": "מתי הקופה ננעלת כשלא משתמשים בה."
+      },
+      "reports": {
+        "title": "דוחות",
+        "description": "איך הדוחות מחשבים רווח כשלפריט אין מחיר עלות."
       }
     },
     "branding": {
@@ -2889,7 +2950,12 @@
     "title": "יומן מכירות",
     "subtitle": "כל מה שנמכר בתקופה, וכל פריט שיצא מהחנות.",
     "openOrders": "הזמנות התקופה",
-    "returns": "{count, plural, one {פריט אחד הוחזר} other {{count, number, plain} פריטים הוחזרו}} בשווי {amount}; כבר נוכה מהנתונים למעלה.",
+    "orderDiscount": {
+      "label": "הנחות על הזמנות",
+      "hint": "הנחה שניתנה על כל ההזמנה. היא לא מחולקת בין הפריטים ברשימה למטה.",
+      "pieces": "ועוד {amount} הנחה על פריטים, כבר בתוך כל מוצר ברשימה.",
+      "open": "פתיחת ההזמנות עם הנחה בתקופה הזו"
+    },
     "empty": {
       "title": "לא נמכר דבר בתקופה זו",
       "hint": "בחרו תקופה אחרת כדי לראות מה נמכר בה."
@@ -2905,7 +2971,11 @@
       "product": "מוצר",
       "quantity": "כמות",
       "revenue": "מכירות",
-      "profit": "רווח"
-    }
+      "beforeDiscount": "לפני הנחה: {amount}",
+      "discount": "הנחה: {amount}",
+      "profit": "רווח",
+      "profitRate": "רווח ({value, number, percent})"
+    },
+    "returnsSplit": "{refunded, plural, =0 {לא הוחזר כסף על אף פריט} one {הוחזר כסף על פריט אחד} other {הוחזר כסף על {refunded, number, plain} פריטים}} ({refundedAmount}), {exchanged, plural, =0 {לא הוחלף אף פריט} one {פריט אחד הוחלף} other {{exchanged, number, plain} פריטים הוחלפו}} בלי החזר כסף. הנתונים למעלה סופרים את מה שנשאר אצל הלקוחות."
   }
 }

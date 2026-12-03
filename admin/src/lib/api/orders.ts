@@ -54,6 +54,9 @@ function buildOrderListQuery(filters: OrderListFilters): string {
   if (filters.isExchange) {
     params.set("isExchange", "true");
   }
+  if (filters.discount) {
+    params.set("discount", filters.discount);
+  }
   if (filters.dateFrom) {
     params.set("dateFrom", startOfDayIso(filters.dateFrom));
   }

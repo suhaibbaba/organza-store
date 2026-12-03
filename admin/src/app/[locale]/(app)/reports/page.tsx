@@ -55,16 +55,20 @@ function ReportsPageContent() {
     }
     return (
       <div className="flex flex-col gap-5">
-        <ReportHeadline totals={data.totals} />
+        <ReportHeadline totals={data.totals} gifts={data.gifts} />
         <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="flex min-w-0 flex-col gap-5">
-            {data.profit && <ReportProfitStatement profit={data.profit} />}
-            <ReportTopSellers byRevenue={data.topByRevenue} byQuantity={data.topByQuantity} />
+            {data.profit && <ReportProfitStatement profit={data.profit} range={range} />}
+            <ReportTopSellers
+              byRevenue={data.topByRevenue}
+              byQuantity={data.topByQuantity}
+              margin={data.totals.margin}
+            />
           </div>
           <div className="flex min-w-0 flex-col gap-5">
             <ReportOrdersCard totals={data.totals} />
             <ReportChannelsCard byChannel={data.byChannel} />
-            <ReportReturnsCard returns={data.returns} />
+            <ReportReturnsCard returns={data.returns} range={range} />
           </div>
         </div>
       </div>

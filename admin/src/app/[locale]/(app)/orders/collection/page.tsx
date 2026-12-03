@@ -84,6 +84,7 @@ function OrderCollectionPageContent() {
     paymentStatus: null,
     hasQuickSale: filters.hasQuickSale,
     isExchange: filters.isExchange,
+    discount: filters.discount,
     dateFrom: filters.dateFrom,
     dateTo: filters.dateTo,
   };

@@ -41,6 +41,14 @@ export const CALENDAR = "gregory";
 /** Spread into every `Intl.NumberFormat` in both apps. */
 export const NUMBER_FORMAT_BASE = { numberingSystem: NUMBERING_SYSTEM } as const;
 
+/** Money is shown in whole units in both apps: the shop prices, discounts and counts change without cents. */
+export const MONEY_FORMAT_BASE = {
+  ...NUMBER_FORMAT_BASE,
+  style: "currency",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+} as const;
+
 /** Spread into every `Intl.DateTimeFormat` in both apps. */
 export const DATE_FORMAT_BASE = { numberingSystem: NUMBERING_SYSTEM, calendar: CALENDAR } as const;
 
