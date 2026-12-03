@@ -147,6 +147,7 @@ export const createOrderSchema = z
     note: z.string().min(1).optional(),
     // A credit sale (spec.md "Customers and selling on credit"): any channel, never a gift.
     onCredit: booleanInput.optional(),
+    // The Customer a counter sale is linked to: required on credit, optional otherwise.
     customerId: z.string().min(1).optional(),
     // What the customer pays on the spot; zero is allowed, more than the total is refused on the backend.
     paidNow: decimalInput.optional(),

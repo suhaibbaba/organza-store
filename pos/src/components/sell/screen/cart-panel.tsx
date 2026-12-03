@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Clock, Gift, MessageCircle, Pencil, Repeat, Trash2 } from "lucide-react";
+import { Clock, Gift, MessageCircle, Pencil, Repeat, Trash2, UserRound, UserRoundPlus, X } from "lucide-react";
 import { Alert, Button, EmptyState, IconButton, SegmentedControl, Switch, Typography, useConfirm } from "@store/ui";
 import { useMoneyFormatter } from "@/hooks/use-money-formatter";
 import { fromCents, toCents } from "@/lib/money";
@@ -12,6 +12,7 @@ import { SectionTitle } from "@/components/sell/screen/section-title";
 import { ExchangeBanner } from "@/components/sell/exchange/exchange-banner";
 import { exchangeDifferenceCents, exchangeSide, hasQuickSellLines } from "@/lib/exchange";
 import type { ExchangeCartState } from "@/types/exchange";
+import type { PickedCustomer } from "@/components/sell/customer-picker";
 import type { Cart } from "@/hooks/use-cart";
 import type { ScanFlashState } from "@/hooks/use-scan-flash";
 import type { CheckoutChoice, SaleChannel, SalePayment } from "@/types/sell";
@@ -29,6 +30,10 @@ interface CartPanelProps {
   onLineDiscount: (key: string) => void;
   onRemoveLine: (key: string) => void;
   onFinish: () => void;
+  // The customer the counter sale is linked to; onPickCustomer is absent without customer.view.
+  customer: PickedCustomer | null;
+  onPickCustomer?: () => void;
+  onClearCustomer: () => void;
   // Set while the cart holds the new pieces of an exchange: the choices give way to the difference.
   exchange?: ExchangeCartState | null;
   // The bottom sheet draws its own title.
@@ -51,6 +56,9 @@ export function CartPanel({
   onLineDiscount,
   onRemoveLine,
   onFinish,
+  customer,
+  onPickCustomer,
+  onClearCustomer,
   exchange = null,
   hideTitle = false,
   className,
@@ -238,6 +246,42 @@ export function CartPanel({
             >
               {formatMoney(isGift ? 0 : totals.total)}
             </Typography>
+          </div>
+        )}
+
+        {!isExchange && choice.channel === "STORE" && (customer || onPickCustomer) && (
+          <div data-test-selector="pos-sale-customer">
+            {customer ? (
+              <div className="flex items-center gap-2.5 rounded-control border border-primary-200 bg-primary-50 py-1.5 pe-1.5 ps-3">
+                <UserRound className="size-4 shrink-0 text-primary-700" aria-hidden="true" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <Typography as="span" variant="small" weight="semibold" className="truncate">
+                    {customer.name}
+                  </Typography>
+                  <Typography as="span" variant="caption" tone="muted" dir="ltr" className="self-start tabular-nums">
+                    {customer.phone}
+                  </Typography>
+                </span>
+                <IconButton
+                  label={t("saleCustomer.remove")}
+                  icon={<X aria-hidden="true" />}
+                  onClick={onClearCustomer}
+                  data-testid="pos-sale-customer-remove"
+                />
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                icon={<UserRoundPlus aria-hidden="true" />}
+                onClick={onPickCustomer}
+                disabled={cart.isEmpty}
+                data-testid="pos-sale-customer-add"
+                className="w-full"
+              >
+                {t("saleCustomer.add")}
+              </Button>
+            )}
           </div>
         )}
 

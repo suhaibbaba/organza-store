@@ -1273,7 +1273,8 @@ states together rather than chaining them.
 Every order keeps its customer details **directly on the order** (a snapshot); since credit sales,
 it may also point at a `Customer` row (see "Customers and selling on credit"):
 
-- **STORE:** no customer info needed (all fields empty).
+- **STORE:** no customer info needed; the cashier may link the sale to a `Customer` (found or added from
+  the cart), whose details become the snapshot.
 - **WHATSAPP / WEBSITE:** capture name, phone, and location/address info (optional map coordinates).
   The admin takes the location as the **Google Maps link the customer sends**: a full link is read in
   the browser; a short `maps.app.goo.gl` link is opened by the backend (`POST /api/orders/map-link`),
@@ -1415,7 +1416,7 @@ not unique: two customers may share one family number. An order may point at its
 rewrites a past sale. A credit sale must name a customer; a WhatsApp order finds or creates its
 customer by phone; the first migration links every past order that carried a phone, grouping both
 Palestine prefixes as one customer and taking the newest order's details. A plain counter sale
-still needs no customer.
+needs no customer, but may be linked to one (`customerId`) so it shows on their page.
 
 **Selling on credit** works on **any channel** — a counter sale or a WhatsApp/online order — but
 never on a gift. It is filed with `onCredit = true` and a `paymentStatus` of `ON_CREDIT`, and:

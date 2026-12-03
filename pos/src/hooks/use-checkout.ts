@@ -23,6 +23,8 @@ interface CheckoutInput {
   gift?: { note: string };
   // Present = sold on credit to a named customer (spec.md "Customers and selling on credit").
   credit?: CreditCheckout;
+  // The Customer a counter sale (or gift) is linked to; a credit sale names its own.
+  customerId?: string;
 }
 
 // Sends ids, quantities and discounts only — the backend prices the order (a gift at zero); the client never sends money.
@@ -30,7 +32,7 @@ export function useCheckout() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ lines, orderDiscount, customer, gift, credit }: CheckoutInput) => {
+    mutationFn: ({ lines, orderDiscount, customer, gift, credit, customerId }: CheckoutInput) => {
       const isGift = gift !== undefined;
       const note = gift?.note.trim() ?? "";
 
@@ -51,7 +53,9 @@ export function useCheckout() {
               ...(credit.customerId && { customerId: credit.customerId }),
               ...(Number(credit.paidNow) > 0 && { paidNow: credit.paidNow }),
             }
-          : {}),
+          : customerId && !customer
+            ? { customerId }
+            : {}),
         ...(customer ? toCustomerFields(customer) : {}),
         // Omitted rather than sent empty: the schema refuses "" where "not given" is fine.
         ...(isGift && note ? { note } : {}),

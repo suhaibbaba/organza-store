@@ -453,6 +453,12 @@
       "back": "Back",
       "saving": "Saving…",
       "confirm": "Confirm exchange"
+    },
+    "saleCustomer": {
+      "title": "Sale customer",
+      "subtitle": "Search by name or phone, or add a new customer; the sale is linked to them and shows on their page.",
+      "add": "Add customer",
+      "remove": "Remove customer"
     }
   },
   "errors": {

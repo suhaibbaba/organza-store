@@ -31,6 +31,8 @@ import { TopBarActions } from "@/components/sell/screen/top-bar-actions";
 import { CategoryTiles } from "@/components/sell/screen/category-tiles";
 import { ProductGrid } from "@/components/sell/screen/product-grid";
 import { CartPanel } from "@/components/sell/screen/cart-panel";
+import { SaleCustomerSheet } from "@/components/sell/sale-customer-sheet";
+import type { PickedCustomer } from "@/components/sell/customer-picker";
 import { CartBar } from "@/components/sell/screen/cart-bar";
 import { CartSheet } from "@/components/sell/screen/cart-sheet";
 import { DiscountSheet } from "@/components/sell/discount-sheet";
@@ -87,6 +89,9 @@ export function SellScreen() {
   const [quickSellOpen, setQuickSellOpen] = useState(false);
   const [giftErrorCode, setGiftErrorCode] = useState<string | null>(null);
   const [creditOpen, setCreditOpen] = useState(false);
+  // The customer a counter sale is linked to, kept until the sale is done.
+  const [saleCustomer, setSaleCustomer] = useState<PickedCustomer | null>(null);
+  const [saleCustomerOpen, setSaleCustomerOpen] = useState(false);
   const [creditErrorCode, setCreditErrorCode] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [choice, setChoice] = useState<CheckoutChoice>(DEFAULT_CHECKOUT_CHOICE);
@@ -114,6 +119,8 @@ export function SellScreen() {
   const canQuickSell = can(user, "product.quickSell");
   // Every role as shipped; Admins and Managers are told about each one instead of approving it.
   const canExchange = can(user, "order.exchange");
+  // Finding a customer needs customer.view; linking one is part of the sale itself.
+  const canPickCustomer = can(user, "customer.view");
   const exchangePreview = useExchangePreview(exchangeDraft?.order.id ?? null, exchangeDraft?.returns ?? []);
   const isGift = canGift && choice.gift;
   const onCredit = canCredit && !isGift && choice.payment === "credit";
@@ -267,7 +274,14 @@ export function SellScreen() {
     setGiftErrorCode(null);
     setCreditErrorCode(null);
     checkout.mutate(
-      { lines: cart.lines, orderDiscount: cart.orderDiscount, customer, gift, credit },
+      {
+        lines: cart.lines,
+        orderDiscount: cart.orderDiscount,
+        customer,
+        gift,
+        credit,
+        ...(saleCustomer && { customerId: saleCustomer.id }),
+      },
       {
         onSuccess: (order) => {
           setCompletedOrder(order);
@@ -276,6 +290,7 @@ export function SellScreen() {
           setCreditOpen(false);
           setCartOpen(false);
           cart.clear();
+          setSaleCustomer(null);
           setChoice(DEFAULT_CHECKOUT_CHOICE);
           setQuery("");
         },
@@ -327,6 +342,7 @@ export function SellScreen() {
           setExchangeDraft(null);
           setCartOpen(false);
           cart.clear();
+          setSaleCustomer(null);
           setChoice(DEFAULT_CHECKOUT_CHOICE);
           setQuery("");
         },
@@ -430,6 +446,9 @@ export function SellScreen() {
     onLineDiscount: setDiscountLineKey,
     onRemoveLine: removeLine,
     onFinish: finish,
+    customer: saleCustomer,
+    ...(canPickCustomer && { onPickCustomer: () => setSaleCustomerOpen(true) }),
+    onClearCustomer: () => setSaleCustomer(null),
     exchange: exchangeDraft
       ? {
           orderNumber: exchangeDraft.order.orderNumber,
@@ -528,6 +547,10 @@ export function SellScreen() {
         onSubmit={(customer, credit) => submitOrder({ customer, credit, gift: isGift ? { note: "" } : undefined })}
       />
 
+      {canPickCustomer && (
+        <SaleCustomerSheet open={saleCustomerOpen} onOpenChange={setSaleCustomerOpen} onPick={setSaleCustomer} />
+      )}
+
       {canCredit && (
         <CreditOrderSheet
           open={creditOpen}
@@ -541,6 +564,7 @@ export function SellScreen() {
           total={cart.totals.total}
           isSubmitting={checkout.isPending}
           errorCode={creditErrorCode}
+          initialCustomer={saleCustomer}
           onConfirm={(credit) => submitOrder({ credit })}
         />
       )}
