@@ -9,6 +9,7 @@ import { useSession } from "@/components/providers/session-provider";
 import { useMoneyFormatter } from "@/hooks/use-money-formatter";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { salesLogHref } from "@/lib/figure-links";
 import { can } from "@store/shared/lib/permissions";
 import { DASHBOARD_BAR_STEP_MS } from "@/constants/dashboard";
 import type { DashboardSalesBarsProps } from "@/types/dashboard";
@@ -60,8 +61,17 @@ export function DashboardSalesBars({ daily }: DashboardSalesBarsProps) {
               key={day.date}
               aria-label={t("day", { day: dayName, amount: formatMoney(day.revenue) })}
               data-test-selector={`dashboard-sales-bar-${day.date}`}
-              className="flex h-full flex-col items-center justify-end gap-1.5"
+              className="relative flex h-full flex-col items-center justify-end gap-1.5"
             >
+              {/* A day's bar opens that day's Sales log; the link covers the whole column. */}
+              {can(user, "sales.view") && (
+                <Link
+                  href={salesLogHref({ from: day.date, to: day.date })}
+                  aria-label={t("openDay", { day: dayName })}
+                  data-test-selector={`dashboard-sales-bar-link-${day.date}`}
+                  className="absolute inset-0 z-10 rounded-control transition-colors hover:bg-primary-50/40 focus-darken"
+                />
+              )}
               <span
                 aria-hidden="true"
                 className={cn(

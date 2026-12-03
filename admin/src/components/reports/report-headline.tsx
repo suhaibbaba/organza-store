@@ -9,7 +9,7 @@ import { owedTotal } from "@/lib/report-figures";
 import type { ReportHeadlineProps } from "@/types/report";
 
 // Sold, received and owed always together, so sales never reads as cash in hand.
-export function ReportHeadline({ totals, gifts, discountHref, showOrderDiscount = false }: ReportHeadlineProps) {
+export function ReportHeadline({ totals, gifts, links = {}, showOrderDiscount = false }: ReportHeadlineProps) {
   const t = useTranslations("reports.totals");
   const tSales = useTranslations("sales.orderDiscount");
   const tFigures = useTranslations("figures");
@@ -26,6 +26,8 @@ export function ReportHeadline({ totals, gifts, discountHref, showOrderDiscount 
         label={tFigures("sold.label")}
         tooltip={tFigures("sold.help")}
         value={formatMoney(totals.revenue)}
+        href={links.sold}
+        linkLabel={t("openSold")}
         hint={
           <>
             {t("soldHint", { orders: totals.orderCount, items: totals.itemCount })}
@@ -47,6 +49,8 @@ export function ReportHeadline({ totals, gifts, discountHref, showOrderDiscount 
         label={tFigures("received.label")}
         tooltip={tFigures("received.help")}
         value={formatMoney(totals.collectedRevenue)}
+        href={links.received}
+        linkLabel={t("openReceived")}
       />
       <StatCard
         name="owed"
@@ -55,6 +59,8 @@ export function ReportHeadline({ totals, gifts, discountHref, showOrderDiscount 
         label={tFigures("owed.label")}
         tooltip={tFigures("owed.help")}
         value={formatMoney(owedTotal(totals))}
+        href={links.owed}
+        linkLabel={t("openOwed")}
         hint={
           Number(totals.customerDebtAmount) > 0
             ? t("owedSplit", {
@@ -82,8 +88,8 @@ export function ReportHeadline({ totals, gifts, discountHref, showOrderDiscount 
               )}
             </>
           }
-          href={discountHref}
-          linkLabel={discountHref === undefined ? undefined : tSales("open")}
+          href={links.discounts}
+          linkLabel={tSales("open")}
         />
       )}
     </div>

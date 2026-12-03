@@ -157,7 +157,8 @@
       "receivedLabel": "المقبوض اليوم",
       "owedLabel": "المستحق من اليوم",
       "openOrders": "عرض طلبات اليوم",
-      "openCollection": "عرض المبالغ غير المحصلة"
+      "openCollection": "عرض المبالغ غير المحصلة",
+      "openReceived": "فتح الطلبات المدفوعة اليوم"
     },
     "drawer": {
       "title": "صندوق النقد",
@@ -292,7 +293,8 @@
       "today": "اليوم",
       "chart": "مبيعات كل يوم في آخر سبعة أيام",
       "day": "{day}: {amount}",
-      "more": "عرض المبيعات"
+      "more": "عرض المبيعات",
+      "openDay": "فتح مبيعات {day}"
     },
     "recent": {
       "title": "آخر الطلبات",
@@ -302,7 +304,8 @@
     "brief": {
       "choose": "الفترة",
       "fullReport": "التقرير الكامل",
-      "netProfit": "صافي الربح"
+      "netProfit": "صافي الربح",
+      "openFigure": "فتح {label}"
     },
     "todo": {
       "title": "ما يحتاج متابعة",
@@ -389,7 +392,10 @@
         "ANY": "فيها خصم",
         "ORDER": "خصم على الطلب كله",
         "ITEM": "خصم على قطعة"
-      }
+      },
+      "chipShipped": "مع المندوب",
+      "chipNotShipped": "لم تُشحن بعد",
+      "clearAll": "مسح الكل"
     },
     "status": {
       "NEW": "جديد",
@@ -741,7 +747,11 @@
         "oldest": "أقدم مبلغ غير محصّل",
         "oldestDays": "{count, plural, =0 {اليوم} one {يوم واحد} two {يومان} few {{count, number, plain} أيام} many {{count, number, plain} يومًا} other {{count, number, plain} يوم}}",
         "overdue": "{count, plural, =0 {لا طلبات أقدم من {days} أيام} one {طلب واحد أقدم من {days} أيام} two {طلبان أقدم من {days} أيام} few {{count, number, plain} طلبات أقدم من {days} أيام} many {{count, number, plain} طلبًا أقدم من {days} أيام} other {{count, number, plain} طلب أقدم من {days} أيام}}",
-        "none": "—"
+        "none": "—",
+        "showAll": "عرض كل المبالغ غير المحصلة",
+        "showWithCourier": "عرض الطلبات التي مع المندوب",
+        "showNotShipped": "عرض الطلبات التي لم تُشحن بعد",
+        "showOverdue": "عرض الطلبات المتأخرة، الأقدم أولًا"
       },
       "empty": {
         "title": "لا توجد مبالغ مستحقة",
@@ -885,7 +895,10 @@
       "missingCost": "{count, plural, one {قطعة مباعة واحدة بدون} two {قطعتان مباعتان بدون} few {{count} قطع مباعة بدون} many {{count} قطعة مباعة بدون} other {{count} قطعة مباعة بدون}} سعر تكلفة، فالربح المعروض أعلى من الحقيقي.",
       "owedSplit": "التوصيل {courier} · الزبائن {customers}",
       "soldGifts": "وهدايا بقيمة {amount} ({items, plural, one {قطعة واحدة} two {قطعتان} few {{items, number, plain} قطع} many {{items, number, plain} قطعة} other {{items, number, plain} قطعة}})",
-      "soldWithGifts": "المجموع مع الهدايا {amount}"
+      "soldWithGifts": "المجموع مع الهدايا {amount}",
+      "openSold": "فتح المبيعات لهذه الفترة",
+      "openReceived": "فتح الطلبات المدفوعة في هذه الفترة",
+      "openOwed": "فتح المبالغ غير المحصلة"
     },
     "channels": {
       "title": "حسب مصدر البيع",
@@ -2602,7 +2615,9 @@
       "cash": "من الصندوق",
       "cashHint": "دُفع نقدًا من الكاش",
       "pending": "بانتظار الموافقة",
-      "pendingHint": "{count, plural, zero {لا شيء معلّق} one {مصروف واحد، لم يُحسب بعد} two {مصروفان، لم يُحسبا بعد} few {{count} مصاريف، لم تُحسب بعد} many {{count} مصروفًا، لم تُحسب بعد} other {{count} مصروف، لم تُحسب بعد}}"
+      "pendingHint": "{count, plural, zero {لا شيء معلّق} one {مصروف واحد، لم يُحسب بعد} two {مصروفان، لم يُحسبا بعد} few {{count} مصاريف، لم تُحسب بعد} many {{count} مصروفًا، لم تُحسب بعد} other {{count} مصروف، لم تُحسب بعد}}",
+      "showApproved": "عرض المصاريف الموافق عليها",
+      "showPending": "عرض المصاريف التي تنتظر الموافقة"
     },
     "breakdown": {
       "title": "حسب التصنيف",
@@ -2699,7 +2714,8 @@
     "stats": {
       "totalDebt": "ديون الزبائن",
       "totalDebtHint": "كل ما بقي على الزبائن من البيع بالدين في المحل كله. مال لم يصل بعد.",
-      "owingCount": "زبائن عليهم دين"
+      "owingCount": "زبائن عليهم دين",
+      "showOwing": "عرض الزبائن المدينين فقط"
     },
     "search": {
       "label": "ابحث عن زبون",
@@ -2816,7 +2832,8 @@
     "stats": {
       "totalOwed": "المستحق للموردين",
       "totalOwedHint": "مجموع ما لم يُدفع من كل الفواتير.",
-      "owingCount": "موردون لهم مستحقات"
+      "owingCount": "موردون لهم مستحقات",
+      "showOwing": "عرض الموردين المستحقة لهم فقط"
     },
     "search": {
       "label": "البحث عن مورد",

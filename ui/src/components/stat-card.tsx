@@ -30,6 +30,11 @@ export interface StatCardProps extends TestIdProps {
       }
     | undefined;
   readonly className?: string | undefined;
+  // Makes the whole card a button (e.g. filter the list under it); actionLabel names it for screen readers.
+  readonly onSelect?: (() => void) | undefined;
+  readonly actionLabel?: string | undefined;
+  // The filter this card applies is the one in force.
+  readonly selected?: boolean | undefined;
 }
 
 export function StatCard({
@@ -40,6 +45,9 @@ export function StatCard({
   caption,
   delta,
   className,
+  onSelect,
+  actionLabel,
+  selected = false,
   "data-testid": testId,
 }: StatCardProps): JSX.Element {
   const part = parts("stat-card", testId);
@@ -50,9 +58,23 @@ export function StatCard({
       className={cn(
         "h-full min-w-0 rounded-card border border-line bg-surface p-[18px_20px] shadow-card",
         "transition duration-[250ms] ease-in-out hover:-translate-y-0.5 hover:shadow-card-hover",
+        onSelect !== undefined &&
+          "relative cursor-pointer has-[button[data-card-select]:focus-visible]:border-primary-500",
+        selected && "border-primary-500 bg-primary-50",
         className,
       )}
     >
+      {onSelect !== undefined && (
+        <button
+          type="button"
+          {...part("select")}
+          data-card-select=""
+          aria-label={actionLabel}
+          aria-pressed={selected}
+          onClick={onSelect}
+          className="absolute inset-0 rounded-card outline-none"
+        />
+      )}
       <div className="flex min-h-[26px] items-center justify-between gap-2">
         <Badge tone="wash" icon={icon} lines={2} className="text-micro" {...part("label")}>
           {label}

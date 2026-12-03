@@ -157,7 +157,8 @@
       "receivedLabel": "התקבל היום",
       "owedLabel": "חוב מהיום",
       "openOrders": "פתיחת הזמנות היום",
-      "openCollection": "פתיחת כספים שטרם נגבו"
+      "openCollection": "פתיחת כספים שטרם נגבו",
+      "openReceived": "פתיחת ההזמנות ששולמו היום"
     },
     "drawer": {
       "title": "קופת מזומן",
@@ -292,7 +293,8 @@
       "today": "היום",
       "chart": "מכירות לכל יום בשבעת הימים האחרונים",
       "day": "{day}: {amount}",
-      "more": "הצגת המכירות"
+      "more": "הצגת המכירות",
+      "openDay": "פתיחת המכירות של {day}"
     },
     "recent": {
       "title": "הזמנות אחרונות",
@@ -302,7 +304,8 @@
     "brief": {
       "choose": "תקופה",
       "fullReport": "הדוח המלא",
-      "netProfit": "רווח נקי"
+      "netProfit": "רווח נקי",
+      "openFigure": "פתיחת {label}"
     },
     "todo": {
       "title": "למעקב",
@@ -389,7 +392,10 @@
         "ANY": "עם הנחה",
         "ORDER": "הנחה על כל ההזמנה",
         "ITEM": "הנחה על פריט"
-      }
+      },
+      "chipShipped": "אצל השליח",
+      "chipNotShipped": "עוד לא נשלחו",
+      "clearAll": "ניקוי הכול"
     },
     "status": {
       "NEW": "חדשה",
@@ -741,7 +747,11 @@
         "oldest": "החוב הוותיק ביותר",
         "oldestDays": "{count, plural, =0 {היום} one {יום אחד} other {{count, number, plain} ימים}}",
         "overdue": "{count, plural, =0 {אין הזמנות מעל {days} ימים} one {הזמנה אחת מעל {days} ימים} other {{count, number, plain} הזמנות מעל {days} ימים}}",
-        "none": "—"
+        "none": "—",
+        "showAll": "הצגת כל הכסף שעוד לא נגבה",
+        "showWithCourier": "הצגת ההזמנות שאצל השליח",
+        "showNotShipped": "הצגת ההזמנות שעוד לא נשלחו",
+        "showOverdue": "הצגת ההזמנות המאחרות, הישנה ראשונה"
       },
       "empty": {
         "title": "אין חובות פתוחים",
@@ -885,7 +895,10 @@
       "missingCost": "{count, plural, one {לפריט אחד שנמכר אין} other {ל־{count} פריטים שנמכרו אין}} מחיר עלות, ולכן הרווח המוצג גבוה מהאמיתי.",
       "owedSplit": "שליחויות {courier} · לקוחות {customers}",
       "soldGifts": "ועוד מתנות בשווי {amount} ({items, plural, one {פריט אחד} other {{items, number, plain} פריטים}})",
-      "soldWithGifts": "סה״כ עם מתנות {amount}"
+      "soldWithGifts": "סה״כ עם מתנות {amount}",
+      "openSold": "פתיחת המכירות לתקופה הזו",
+      "openReceived": "פתיחת ההזמנות ששולמו בתקופה הזו",
+      "openOwed": "פתיחת הכסף שעוד לא נגבה"
     },
     "channels": {
       "title": "לפי ערוץ מכירה",
@@ -2602,7 +2615,9 @@
       "cash": "מהקופה",
       "cashHint": "שולם במזומן מהקופה",
       "pending": "ממתינות לאישור",
-      "pendingHint": "{count, plural, =0 {אין ממתינות} one {הוצאה אחת, עוד לא נספרה} other {{count} הוצאות, עוד לא נספרו}}"
+      "pendingHint": "{count, plural, =0 {אין ממתינות} one {הוצאה אחת, עוד לא נספרה} other {{count} הוצאות, עוד לא נספרו}}",
+      "showApproved": "הצגת ההוצאות המאושרות",
+      "showPending": "הצגת ההוצאות שממתינות לאישור"
     },
     "breakdown": {
       "title": "לפי קטגוריה",
@@ -2699,7 +2714,8 @@
     "stats": {
       "totalDebt": "חוב לקוחות",
       "totalDebtHint": "כל מה שהלקוחות עדיין חייבים על מכירות בהקפה, בכל החנות. כסף שעוד לא הגיע.",
-      "owingCount": "לקוחות חייבים"
+      "owingCount": "לקוחות חייבים",
+      "showOwing": "הצגת לקוחות עם חוב בלבד"
     },
     "search": {
       "label": "חיפוש לקוחות",
@@ -2816,7 +2832,8 @@
     "stats": {
       "totalOwed": "מגיע לספקים",
       "totalOwedHint": "כל מה שלא שולם בכל החשבוניות.",
-      "owingCount": "ספקים שמגיע להם"
+      "owingCount": "ספקים שמגיע להם",
+      "showOwing": "הצגת ספקים שחייבים להם בלבד"
     },
     "search": {
       "label": "חיפוש ספק",

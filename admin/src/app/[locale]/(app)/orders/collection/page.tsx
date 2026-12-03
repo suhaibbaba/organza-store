@@ -20,7 +20,10 @@ import { CollectionSummaryCards } from "@/components/orders/collection/collectio
 import { CollectionTable } from "@/components/orders/collection/collection-table";
 import { OrderFilterChips, OrderFilters, countOrderFilters } from "@/components/orders/order-filters";
 import { CollectionActionBar } from "@/components/orders/collection/collection-action-bar";
-import type { OrderFiltersValue, OrderListFilters, OrderSortValue } from "@/types/order";
+import type { CollectionCardFilter, OrderFiltersValue, OrderListFilters, OrderSortValue } from "@/types/order";
+import { COLLECTION_OVERDUE_DAYS } from "@store/shared/constants/order";
+import { MS_PER_DAY } from "@store/shared/constants/time";
+import { toLocalDateString } from "@/lib/report-range";
 
 // Unpaid sales oldest first, to tick off as settled. Gated on order.markCollected: the shop-wide total is refused to an Employee (rule 19).
 export default function OrderCollectionPage() {
@@ -85,6 +88,7 @@ function OrderCollectionPageContent() {
     hasQuickSale: filters.hasQuickSale,
     isExchange: filters.isExchange,
     discount: filters.discount,
+    shipped: filters.shipped,
     dateFrom: filters.dateFrom,
     dateTo: filters.dateTo,
   };
@@ -107,13 +111,39 @@ function OrderCollectionPageContent() {
         : changeFilters({ sortBy: key as OrderListFilters["sortBy"], sortDir: dir, page: DEFAULT_PAGE }),
   };
 
+  // Overdue = taken more than COLLECTION_OVERDUE_DAYS ago, as whole days; oldest first puts the longest-owed on top.
+  const overdueBefore = toLocalDateString(new Date(Date.now() - (COLLECTION_OVERDUE_DAYS + 1) * MS_PER_DAY));
+  const activeCard: CollectionCardFilter =
+    filters.shipped === true
+      ? "withCourier"
+      : filters.shipped === false
+        ? "notShipped"
+        : filters.dateTo === overdueBefore && !filters.dateFrom
+          ? "overdue"
+          : "all";
+
+  function selectCard(card: CollectionCardFilter) {
+    const base = { shipped: null, dateFrom: "", dateTo: "", page: DEFAULT_PAGE };
+    if (card === "withCourier") {
+      changeFilters({ ...base, shipped: true });
+    } else if (card === "notShipped") {
+      changeFilters({ ...base, shipped: false });
+    } else if (card === "overdue") {
+      changeFilters({ ...base, dateTo: overdueBefore, sortBy: "createdAt", sortDir: "asc" });
+    } else {
+      changeFilters(base);
+    }
+  }
+
   const isFiltered = filters.q.trim().length > 0 || countOrderFilters(filtersValue) > 0;
 
   return (
     <PageContainer>
       <PageHeader name="collection" title={t("collection.title")} description={t("collection.subtitle")} />
       <div className="flex flex-col gap-4">
-        {summaryQuery.data && <CollectionSummaryCards summary={summaryQuery.data} />}
+        {summaryQuery.data && (
+          <CollectionSummaryCards summary={summaryQuery.data} active={activeCard} onSelect={selectCard} />
+        )}
 
         {mutation.isError && (
           <Alert tone="danger" data-testid="alert-destructive">

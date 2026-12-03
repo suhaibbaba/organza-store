@@ -207,7 +207,10 @@ function ExpensesPageContent() {
             {translateError(error instanceof ApiError ? error.code : "error.internal")}
           </Alert>
         ) : summary.data ? (
-          <ExpenseSummaryCards summary={summary.data} />
+          <ExpenseSummaryCards
+            summary={summary.data}
+            onShowStatus={(approvalStatus) => changeFilters({ approvalStatus, page: DEFAULT_PAGE })}
+          />
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             {Array.from({ length: 3 }).map((_, index) => (

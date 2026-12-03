@@ -37,6 +37,8 @@ export interface ExpenseFormModalProps {
 
 export interface ExpenseSummaryCardsProps {
   summary: ExpenseSummary;
+  // Narrows the list below to approved or pending expenses, same dates.
+  onShowStatus?: (status: "APPROVED" | "PENDING") => void;
 }
 
 export interface ExpenseCategoryBreakdownProps {

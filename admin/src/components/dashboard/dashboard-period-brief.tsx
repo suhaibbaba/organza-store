@@ -16,6 +16,8 @@ import { DASHBOARD_BRIEF_PERIODS, DEFAULT_DASHBOARD_PERIOD } from "@/constants/d
 import type { DashboardPeriodBriefProps } from "@/types/dashboard";
 import type { ReportPeriod } from "@/types/report";
 import { owedTotal } from "@/lib/report-figures";
+import { periodFigureLinks } from "@/lib/figure-links";
+import { rangeForPreset } from "@/lib/report-range";
 
 // The Reports range that holds the same figures as the card: this week or this month.
 function reportHref(period: ReportPeriod) {
@@ -32,6 +34,9 @@ export function DashboardPeriodBrief({ summary }: DashboardPeriodBriefProps) {
   const { data: settings } = useSettingsQuery();
   const [period, setPeriod] = useState<ReportPeriod>(DEFAULT_DASHBOARD_PERIOD);
   const { totals, profit } = summary[period];
+  const range = rangeForPreset(period === "week" ? "thisWeek" : "thisMonth");
+  const links = periodFigureLinks(user, range, { owedByCourier: Number(totals.pendingCollectionAmount) > 0 });
+  const reportLink = can(user, "report.view") ? reportHref(period) : undefined;
 
   function exportPeriod() {
     const currency = settings?.currency ?? "";
@@ -59,13 +64,21 @@ export function DashboardPeriodBrief({ summary }: DashboardPeriodBriefProps) {
   }
 
   const figures = [
-    { key: "sold", label: t("sold.label"), value: totals.revenue, tile: "bg-sunken", ink: "text-ink" },
+    {
+      key: "sold",
+      label: t("sold.label"),
+      value: totals.revenue,
+      tile: "bg-sunken",
+      ink: "text-ink",
+      href: links.sold,
+    },
     {
       key: "received",
       label: t("received.label"),
       value: totals.collectedRevenue,
       tile: "bg-success-50",
       ink: "text-success-700",
+      href: links.received,
     },
     {
       key: "owed",
@@ -73,6 +86,7 @@ export function DashboardPeriodBrief({ summary }: DashboardPeriodBriefProps) {
       value: owedTotal(totals),
       tile: "bg-warning-50",
       ink: "text-warning-700",
+      href: links.owed,
     },
     ...(profit
       ? [
@@ -82,6 +96,7 @@ export function DashboardPeriodBrief({ summary }: DashboardPeriodBriefProps) {
             value: profit.netProfit,
             tile: "bg-primary-50",
             ink: "text-primary-900",
+            href: reportLink,
           },
         ]
       : []),
@@ -110,8 +125,21 @@ export function DashboardPeriodBrief({ summary }: DashboardPeriodBriefProps) {
           <div
             key={figure.key}
             data-test-selector={`dashboard-period-${figure.key}`}
-            className={cn("flex min-w-0 flex-col gap-1.5 rounded-panel p-4", figure.tile)}
+            className={cn(
+              "relative flex min-w-0 flex-col gap-1.5 rounded-panel p-4",
+              figure.tile,
+              figure.href && "transition-shadow hover:shadow-card",
+            )}
           >
+            {/* The tile opens the list behind its figure, for the same week or month. */}
+            {figure.href && (
+              <Link
+                href={figure.href}
+                aria-label={tBrief("openFigure", { label: figure.label })}
+                data-test-selector={`dashboard-period-${figure.key}-link`}
+                className="absolute inset-0 rounded-panel focus-darken"
+              />
+            )}
             <Typography variant="small" tone="muted" as="dt">
               {figure.label}
             </Typography>

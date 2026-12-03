@@ -47,6 +47,7 @@ export default function OrdersPage() {
     hasQuickSale: filters.hasQuickSale,
     isExchange: filters.isExchange,
     discount: filters.discount,
+    shipped: filters.shipped,
     dateFrom: filters.dateFrom,
     dateTo: filters.dateTo,
   };

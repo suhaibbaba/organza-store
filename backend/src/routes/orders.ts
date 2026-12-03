@@ -67,6 +67,7 @@ import {
   EXCHANGE_PAYMENT_METHOD,
   CHANGE_REQUEST_FIELDS,
   COLLECTABLE_ORDER_STATUSES,
+  FINISHED_ORDER_STATUSES,
   ERROR_CODES,
   GIFT_ORDER_TYPE,
   MAX_INT32,
@@ -224,6 +225,8 @@ router.get(
       };
     }
 
+    // Conditions of their own, so none of them replaces the status or item ones above.
+    const and: Prisma.OrderWhereInput[] = [];
     // Who got a discount, and how: on the whole order, on a single piece, or either. An AND of its own,
     // so the piece condition never replaces the item-code one above.
     if (query.discount) {
@@ -231,7 +234,14 @@ router.get(
       const onPiece: Prisma.OrderWhereInput = { items: { some: { discountAmount: { gt: 0 } } } };
       const discountWhere =
         query.discount === "ORDER" ? onOrder : query.discount === "ITEM" ? onPiece : { OR: [onOrder, onPiece] };
-      where.AND = [discountWhere];
+      and.push(discountWhere);
+    }
+    if (query.shipped !== undefined) {
+      const finished = [...FINISHED_ORDER_STATUSES] as OrderStatus[];
+      and.push({ status: query.shipped ? { in: finished } : { notIn: finished } });
+    }
+    if (and.length > 0) {
+      where.AND = and;
     }
 
     // A cancelled or fully returned sale owes nothing and must not pad the outstanding-money list.

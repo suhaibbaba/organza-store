@@ -140,6 +140,8 @@ function CustomersPageContent() {
           <div className="grid grid-cols-2 gap-3 sm:max-w-xl sm:gap-4">
             <StatCard
               name="customers-total-debt"
+              onOpen={() => changeFilters({ owing: true, page: DEFAULT_PAGE })}
+              linkLabel={t("stats.showOwing")}
               icon={HandCoins}
               label={t("stats.totalDebt")}
               tooltip={t("stats.totalDebtHint")}
@@ -148,6 +150,8 @@ function CustomersPageContent() {
             />
             <StatCard
               name="customers-owing"
+              onOpen={() => changeFilters({ owing: true, page: DEFAULT_PAGE })}
+              linkLabel={t("stats.showOwing")}
               icon={Users}
               label={t("stats.owingCount")}
               value={String(meta.owingCount ?? 0)}

@@ -263,6 +263,8 @@ export const listOrdersQuerySchema = paginationSchema.extend({
   hasQuickSale: booleanInput.optional(),
   // Only exchanges (their new orders); unset lists everything.
   isExchange: booleanInput.optional(),
+  // Handed to the courier (or completed) vs not yet; unset lists both. The collection screen's two groups.
+  shipped: booleanInput.optional(),
   // Orders with a discount: any, on the whole order, or on a single piece; unset lists everything.
   discount: z.enum(ORDER_DISCOUNT_FILTERS).optional(),
   // Orders holding a piece with this barcode or SKU — how the till finds the sale a piece came from.

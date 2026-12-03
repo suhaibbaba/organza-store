@@ -18,6 +18,7 @@ import { useSalesPeriodQuery, useSoldItemsQuery } from "@/hooks/use-sales";
 import { useUrlFilters } from "@/hooks/use-url-filters";
 import { Link } from "@/i18n/navigation";
 import { rangeForPreset } from "@/lib/report-range";
+import { periodFigureLinks } from "@/lib/figure-links";
 import { DEFAULT_SALES_FILTERS, SALES_LOG_URL_PARAMS, SALES_PRESETS } from "@/constants/sales";
 import type { ReportRangeValue } from "@/types/report";
 
@@ -42,8 +43,7 @@ function SalesPageContent() {
   const isEmpty =
     period.data !== undefined && period.data.totals.orderCount === 0 && period.data.returns.itemCount === 0;
   const ordersHref = `/orders?${new URLSearchParams({ dateFrom: range.from, dateTo: range.to }).toString()}`;
-  // The orders behind the discount card, for the same dates; the orders screen switches order/piece itself.
-  const discountOrdersHref = `/orders?${new URLSearchParams({ discount: "ANY", dateFrom: range.from, dateTo: range.to }).toString()}`;
+  // Every card opens the orders behind it, for the same dates; the Sales log is this page, so "sold" opens the orders.
 
   function changeRange(next: ReportRangeValue) {
     changeFilters({
@@ -85,7 +85,10 @@ function SalesPageContent() {
           totals={period.data.totals}
           gifts={period.data.gifts}
           showOrderDiscount
-          discountHref={can(user, "order.view") ? discountOrdersHref : undefined}
+          links={periodFigureLinks(user, range, {
+            onSalesLog: true,
+            owedByCourier: Number(period.data.totals.pendingCollectionAmount) > 0,
+          })}
         />
         <SalesReturnsNote returns={period.data.returns} />
         {list.data ? (

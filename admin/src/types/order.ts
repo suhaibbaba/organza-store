@@ -8,6 +8,7 @@ import type { ListOrdersQuery } from "@store/shared/schemas/order";
 import type { OrderFormSectionName } from "@/constants/orders";
 import type { OrderCustomerFormValues } from "@/lib/validation/order-form";
 import type {
+  CollectionSummary,
   DiscountType,
   OrderChannel,
   OrderDiscountFilter,
@@ -30,6 +31,8 @@ export interface OrderListFilters {
   isExchange: boolean;
   // Only orders with a discount of this kind; null lists everything.
   discount: OrderDiscountFilter | null;
+  // With the courier (true) or not yet shipped (false); null lists both. Set by the collection cards.
+  shipped: boolean | null;
   dateFrom: string;
   dateTo: string;
   sortBy: ListOrdersQuery["sortBy"];
@@ -145,6 +148,7 @@ export interface OrderFiltersValue {
   hasQuickSale: boolean;
   isExchange: boolean;
   discount: OrderListFilters["discount"];
+  shipped: OrderListFilters["shipped"];
   dateFrom: string;
   dateTo: string;
 }
@@ -175,4 +179,13 @@ export interface CollectionActionBarProps {
   isPending: boolean;
   onConfirm: () => void;
   onClear: () => void;
+}
+
+// Which of the collection cards' groups the list is narrowed to.
+export type CollectionCardFilter = "all" | "withCourier" | "notShipped" | "overdue";
+
+export interface CollectionSummaryCardsProps {
+  summary: CollectionSummary;
+  active: CollectionCardFilter;
+  onSelect: (filter: CollectionCardFilter) => void;
 }

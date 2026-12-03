@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Pagination } from "@store/shared/types/common";
+import type { OrderChannel } from "@store/shared/types/order";
 import type {
   ChannelSales,
   DailySales,
@@ -64,8 +65,8 @@ export interface ReportHeadlineProps {
   totals: SalesTotals;
   // Given, the sold card names what was given away beside it, and the two together.
   gifts?: GiftTotals;
-  // Given, the discount card opens the orders that had one (same dates).
-  discountHref?: string;
+  // Where each card leads (same dates); a card without one is not a link.
+  links?: FigureLinks;
   // The Sales log credits each product with its own price, so the order discounts it leaves out get a card here.
   showOrderDiscount?: boolean;
 }
@@ -104,6 +105,7 @@ export interface StatementRowProps {
 
 export interface ReportOrdersCardProps {
   totals: SalesTotals;
+  links?: FigureLinks;
 }
 
 export interface ReportFactRowProps {
@@ -111,10 +113,13 @@ export interface ReportFactRowProps {
   value: ReactNode;
   hint?: ReactNode;
   name: string;
+  // Makes the row open the list behind the figure.
+  href?: string;
 }
 
 export interface ReportChannelsCardProps {
   byChannel: ChannelSales[];
+  links?: FigureLinks;
 }
 
 export interface ReportTopSellersProps {
@@ -133,4 +138,21 @@ export interface ReportReturnsCardProps {
 export interface ReportErrorProps {
   error: unknown;
   onRetry: () => void;
+}
+
+// The report's local dates (yyyy-mm-dd), as the range picker holds them.
+export interface ReportRangeDates {
+  from: string;
+  to: string;
+}
+
+// Where each figure of a period leads; absent = not a link for this person.
+export interface FigureLinks {
+  sold?: string;
+  received?: string;
+  owed?: string;
+  orders?: string;
+  pieces?: string;
+  discounts?: string;
+  channel?: (channel: OrderChannel) => string;
 }

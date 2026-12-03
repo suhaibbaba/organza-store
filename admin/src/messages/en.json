@@ -157,7 +157,8 @@
       "receivedLabel": "Received today",
       "owedLabel": "Owed from today",
       "openOrders": "Open today's orders",
-      "openCollection": "Open money still to collect"
+      "openCollection": "Open money still to collect",
+      "openReceived": "Open today's paid orders"
     },
     "drawer": {
       "title": "Cash drawer",
@@ -292,7 +293,8 @@
       "today": "Today",
       "chart": "Sales per day for the last seven days",
       "day": "{day}: {amount}",
-      "more": "See sales"
+      "more": "See sales",
+      "openDay": "Open the sales of {day}"
     },
     "recent": {
       "title": "Latest orders",
@@ -302,7 +304,8 @@
     "brief": {
       "choose": "Period",
       "fullReport": "Full report",
-      "netProfit": "Net profit"
+      "netProfit": "Net profit",
+      "openFigure": "Open {label}"
     },
     "todo": {
       "title": "To follow up",
@@ -389,7 +392,10 @@
         "ANY": "With a discount",
         "ORDER": "Discount on the whole order",
         "ITEM": "Discount on a piece"
-      }
+      },
+      "chipShipped": "With the courier",
+      "chipNotShipped": "Not shipped yet",
+      "clearAll": "Clear all"
     },
     "status": {
       "NEW": "New",
@@ -741,7 +747,11 @@
         "oldest": "Oldest unpaid",
         "oldestDays": "{count, plural, =0 {Today} one {1 day} other {{count, number, plain} days}}",
         "overdue": "{count, plural, =0 {None older than {days} days} one {1 order older than {days} days} other {{count, number, plain} orders older than {days} days}}",
-        "none": "—"
+        "none": "—",
+        "showAll": "Show all money still owed",
+        "showWithCourier": "Show the orders with the courier",
+        "showNotShipped": "Show the orders not shipped yet",
+        "showOverdue": "Show the overdue orders, oldest first"
       },
       "empty": {
         "title": "Nothing outstanding",
@@ -885,7 +895,10 @@
       "missingCost": "{count, plural, one {1 sold piece has} other {{count} sold pieces have}} no cost price, so the profit shown is higher than the real one.",
       "owedSplit": "Courier {courier} · customers {customers}",
       "soldGifts": "Plus gifts worth {amount} ({items, plural, one {1 piece} other {{items, number, plain} pieces}})",
-      "soldWithGifts": "Total with gifts {amount}"
+      "soldWithGifts": "Total with gifts {amount}",
+      "openSold": "Open the sales for this period",
+      "openReceived": "Open the paid orders in this period",
+      "openOwed": "Open the money still owed"
     },
     "channels": {
       "title": "By sales channel",
@@ -2602,7 +2615,9 @@
       "cash": "From the drawer",
       "cashHint": "Paid in cash out of the till",
       "pending": "Awaiting approval",
-      "pendingHint": "{count, plural, =0 {Nothing waiting} one {{count} expense, not counted yet} other {{count} expenses, not counted yet}}"
+      "pendingHint": "{count, plural, =0 {Nothing waiting} one {{count} expense, not counted yet} other {{count} expenses, not counted yet}}",
+      "showApproved": "Show the approved expenses",
+      "showPending": "Show the expenses waiting for approval"
     },
     "breakdown": {
       "title": "By category",
@@ -2699,7 +2714,8 @@
     "stats": {
       "totalDebt": "Customers owe",
       "totalDebtHint": "Everything customers still owe on credit sales, across the whole shop. Money not yet in hand.",
-      "owingCount": "Customers owing"
+      "owingCount": "Customers owing",
+      "showOwing": "Show only customers who owe"
     },
     "search": {
       "label": "Search customers",
@@ -2816,7 +2832,8 @@
     "stats": {
       "totalOwed": "Owed to suppliers",
       "totalOwedHint": "Everything not yet paid on every invoice.",
-      "owingCount": "Suppliers owed"
+      "owingCount": "Suppliers owed",
+      "showOwing": "Show only suppliers we owe"
     },
     "search": {
       "label": "Search suppliers",
