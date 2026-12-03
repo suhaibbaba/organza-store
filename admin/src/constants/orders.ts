@@ -126,3 +126,6 @@ export const COLLECTION_ORDER_URL_PARAMS: UrlParams<OrderListFilters> = {
   ...ORDER_LIST_URL_PARAMS,
   paymentStatus: urlParam.fixed(),
 };
+
+// How a discount is typed: a percentage, a sum off, or the price the customer pays (saved as a sum off).
+export const DISCOUNT_ENTRY_MODES = ["PERCENT", "AMOUNT", "PRICE"] as const;

@@ -429,24 +429,30 @@
       "type": {
         "PERCENT": "نسبة مئوية",
         "AMOUNT": "مبلغ ثابت",
-        "AMOUNT_currency": "مبلغ ثابت {currency}"
+        "AMOUNT_currency": "مبلغ ثابت {currency}",
+        "PRICE": "السعر بعد الخصم"
       },
       "valueLabel": {
         "PERCENT": "النسبة",
         "AMOUNT": "المبلغ",
-        "AMOUNT_currency": "المبلغ ({currency})"
+        "AMOUNT_currency": "المبلغ ({currency})",
+        "PRICE": "السعر بعد الخصم",
+        "PRICE_currency": "السعر بعد الخصم ({currency})"
       },
       "valuePlaceholder": {
         "PERCENT": "مثال: 10",
-        "AMOUNT": "مثال: 20"
+        "AMOUNT": "مثال: 20",
+        "PRICE": "مثال: 120"
       },
       "invalid": {
         "PERCENT": "أدخل رقماً صحيحاً بين 0 و{max}.",
-        "AMOUNT": "أدخل رقماً صحيحاً، بحد أقصى {max}."
+        "AMOUNT": "أدخل رقماً صحيحاً، بحد أقصى {max}.",
+        "PRICE": "أدخل رقماً صحيحاً أقل من {max}."
       },
       "apply": "تطبيق الخصم",
       "remove": "إزالة الخصم",
-      "percentValue": "{value}%"
+      "percentValue": "{value}%",
+      "priceOff": "الخصم: {amount}"
     },
     "card": {
       "orderNumber": "طلب رقم {number}",

@@ -429,24 +429,30 @@
       "type": {
         "PERCENT": "Percentage",
         "AMOUNT": "Fixed amount",
-        "AMOUNT_currency": "Fixed amount {currency}"
+        "AMOUNT_currency": "Fixed amount {currency}",
+        "PRICE": "Price after discount"
       },
       "valueLabel": {
         "PERCENT": "Percentage",
         "AMOUNT": "Amount",
-        "AMOUNT_currency": "Amount ({currency})"
+        "AMOUNT_currency": "Amount ({currency})",
+        "PRICE": "Price after discount",
+        "PRICE_currency": "Price after discount ({currency})"
       },
       "valuePlaceholder": {
         "PERCENT": "e.g. 10",
-        "AMOUNT": "e.g. 20"
+        "AMOUNT": "e.g. 20",
+        "PRICE": "e.g. 120"
       },
       "invalid": {
         "PERCENT": "Enter a whole number between 0 and {max}.",
-        "AMOUNT": "Enter a whole number, up to {max}."
+        "AMOUNT": "Enter a whole number, up to {max}.",
+        "PRICE": "Enter a whole number below {max}."
       },
       "apply": "Apply discount",
       "remove": "Remove discount",
-      "percentValue": "{value}%"
+      "percentValue": "{value}%",
+      "priceOff": "Discount: {amount}"
     },
     "card": {
       "orderNumber": "Order {number}",

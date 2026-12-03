@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Alert, Button, Drawer, FormField, SegmentedControl, Typography } from "@store/ui";
-import { DISCOUNT_TYPES } from "@store/shared/constants/order";
 import type { DiscountType } from "@store/shared/types/order";
-import { isDiscountValueInRange, maxDiscountValue } from "@/lib/money";
+import { fromCents, isDiscountValueInRange, maxDiscountValue, toCents } from "@/lib/money";
+import { DISCOUNT_ENTRY_MODES } from "@/constants/orders";
 import { isNonNegativeIntegerString } from "@/lib/validation/numeric";
 import { useCurrencySymbol } from "@/hooks/use-currency-symbol";
 import { useMoneyFormatter } from "@/hooks/use-money-formatter";
 import { NumericInput } from "@/components/fields/numeric-input";
-import type { DiscountState } from "@/types/order";
+import type { DiscountEntryMode, DiscountState } from "@/types/order";
 
 interface OrderDiscountSheetProps {
   open: boolean;
@@ -74,15 +74,23 @@ function DiscountForm({ baseAmount, current, onApply }: DiscountFormProps) {
   const t = useTranslations("orders.discount");
   const currency = useCurrencySymbol();
   const formatMoney = useMoneyFormatter();
-  const [type, setType] = useState<DiscountType>(current.type ?? "PERCENT");
+  const [mode, setMode] = useState<DiscountEntryMode>(current.type ?? "PERCENT");
   const [value, setValue] = useState(current.value ?? "");
 
   const trimmed = value.trim();
+  // The price the customer pays becomes a sum off: 250 paid as 120 is 130 off, stored as a fixed discount.
+  const type: DiscountType = mode === "PERCENT" ? "PERCENT" : "AMOUNT";
+  const isWhole = trimmed !== "" && isNonNegativeIntegerString(trimmed);
+  const priceOff = mode === "PRICE" && isWhole ? toCents(baseAmount) - toCents(trimmed) : null;
+  const sent = priceOff === null ? trimmed : String(Number(fromCents(priceOff)));
   // Whole numbers only on both sides: a stray "." on a phone keypad is a mis-key.
-  const isValid =
-    trimmed !== "" && isNonNegativeIntegerString(trimmed) && isDiscountValueInRange(type, trimmed, baseAmount);
+  const isValid = isWhole && (priceOff === null || priceOff > 0) && isDiscountValueInRange(type, sent, baseAmount);
   const showRangeError = trimmed !== "" && !isValid;
-  const max = maxDiscountValue(type, baseAmount);
+  const max = mode === "PRICE" ? Math.max(0, Math.ceil(Number(baseAmount)) - 1) : maxDiscountValue(type, baseAmount);
+  const changeMode = (next: DiscountEntryMode) => {
+    setMode(next);
+    setValue("");
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -93,9 +101,9 @@ function DiscountForm({ baseAmount, current, onApply }: DiscountFormProps) {
         <SegmentedControl
           data-testid="segmented"
           label={t("typeLabel")}
-          value={type}
-          onChange={setType}
-          options={DISCOUNT_TYPES.map((option) => ({
+          value={mode}
+          onChange={changeMode}
+          options={DISCOUNT_ENTRY_MODES.map((option) => ({
             value: option,
             // The fixed-amount option names the shop's currency, from Settings.
             label: option === "AMOUNT" && currency ? t("type.AMOUNT_currency", { currency }) : t(`type.${option}`),
@@ -104,7 +112,7 @@ function DiscountForm({ baseAmount, current, onApply }: DiscountFormProps) {
       </div>
 
       <FormField
-        label={`orders.discount.valueLabel.${type === "AMOUNT" && currency ? "AMOUNT_currency" : type}`}
+        label={`orders.discount.valueLabel.${mode !== "PERCENT" && currency ? `${mode}_currency` : mode}`}
         labelValues={{ currency }}
         required
         htmlFor="order-discount-value"
@@ -115,15 +123,24 @@ function DiscountForm({ baseAmount, current, onApply }: DiscountFormProps) {
           onChange={(event) => setValue(event.target.value)}
           // A whole percentage is at most three digits; a flat sum at most as long as the amount it comes off.
           maxLength={String(Math.max(max, 1)).length}
-          placeholder={t(`valuePlaceholder.${type}`)}
+          placeholder={t(`valuePlaceholder.${mode}`)}
           aria-invalid={showRangeError}
           enterKeyHint="done"
           // No autoFocus: the phone keyboard would cover the type buttons and Apply.
           className="text-heading"
         />
+        {mode === "PRICE" && isValid && priceOff !== null && (
+          <Typography variant="body" weight="semibold" as="p" data-test-selector="order-discount-price-off">
+            {t("priceOff", { amount: formatMoney(fromCents(priceOff)) })}
+          </Typography>
+        )}
         {showRangeError && (
           <Alert tone="danger" data-testid="alert-destructive">
-            {type === "PERCENT" ? t("invalid.PERCENT", { max }) : t("invalid.AMOUNT", { max: formatMoney(baseAmount) })}
+            {mode === "PERCENT"
+              ? t("invalid.PERCENT", { max })
+              : mode === "PRICE"
+                ? t("invalid.PRICE", { max: formatMoney(baseAmount) })
+                : t("invalid.AMOUNT", { max: formatMoney(baseAmount) })}
           </Alert>
         )}
       </FormField>
@@ -135,7 +152,7 @@ function DiscountForm({ baseAmount, current, onApply }: DiscountFormProps) {
         )}
         <Button
           type="button"
-          onClick={() => isValid && onApply(type, trimmed)}
+          onClick={() => isValid && onApply(type, sent)}
           disabled={!isValid}
           className="w-full sm:w-auto"
         >

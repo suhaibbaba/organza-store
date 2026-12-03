@@ -1,3 +1,4 @@
+import type { DISCOUNT_ENTRY_MODES } from "@/constants/orders";
 import type { Customer } from "@/types/customer";
 import type { ReactNode } from "react";
 import type { TableSort } from "@store/ui";
@@ -40,6 +41,8 @@ export interface OrderListFilters {
   page: number;
   pageSize: number;
 }
+
+export type DiscountEntryMode = (typeof DISCOUNT_ENTRY_MODES)[number];
 
 // Both null = no discount; the two always move together (isDiscountConsistent).
 export interface DiscountState {

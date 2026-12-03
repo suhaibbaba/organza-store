@@ -429,24 +429,30 @@
       "type": {
         "PERCENT": "אחוזים",
         "AMOUNT": "סכום קבוע",
-        "AMOUNT_currency": "סכום קבוע {currency}"
+        "AMOUNT_currency": "סכום קבוע {currency}",
+        "PRICE": "מחיר אחרי הנחה"
       },
       "valueLabel": {
         "PERCENT": "אחוז",
         "AMOUNT": "סכום",
-        "AMOUNT_currency": "סכום ({currency})"
+        "AMOUNT_currency": "סכום ({currency})",
+        "PRICE": "מחיר אחרי הנחה",
+        "PRICE_currency": "מחיר אחרי הנחה ({currency})"
       },
       "valuePlaceholder": {
         "PERCENT": "לדוגמה 10",
-        "AMOUNT": "לדוגמה 20"
+        "AMOUNT": "לדוגמה 20",
+        "PRICE": "לדוגמה: 120"
       },
       "invalid": {
         "PERCENT": "הזינו מספר שלם בין 0 ל-{max}.",
-        "AMOUNT": "הזינו מספר שלם, עד {max}."
+        "AMOUNT": "הזינו מספר שלם, עד {max}.",
+        "PRICE": "יש להזין מספר שלם הנמוך מ-{max}."
       },
       "apply": "החלת ההנחה",
       "remove": "הסרת ההנחה",
-      "percentValue": "{value}%"
+      "percentValue": "{value}%",
+      "priceOff": "הנחה: {amount}"
     },
     "card": {
       "orderNumber": "הזמנה {number}",
