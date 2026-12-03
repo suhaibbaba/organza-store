@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SESSION_QUERY_KEY } from "@/constants/api";
 import { fetchSession, signInWithEmail, signOut as signOutRequest } from "@/lib/auth/client";
+import { signInWithPasskey } from "@/lib/auth/passkey";
 import type { SessionUser } from "@/types/auth";
 
 interface SessionContextValue {
@@ -12,12 +13,9 @@ interface SessionContextValue {
   /** The check itself failed (server unreachable) — NOT the same as signed out. */
   isError: boolean;
   refresh: () => Promise<void>;
-  /**
-   * Signs in and RETURNS the account, because the caller's next act is to
-   * decide where to send them — and that depends on their role. Reading the
-   * context's `user` instead would read the render before this one.
-   */
+  // Returns the account because the caller routes by role, and the context's user would still be the previous render's.
   login: (email: string, password: string) => Promise<SessionUser>;
+  loginWithPasskey: (autofill?: boolean) => Promise<SessionUser>;
   logout: () => Promise<void>;
 }
 
@@ -35,9 +33,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     queryKey: SESSION_QUERY_KEY,
     queryFn: fetchSession,
     staleTime: 5 * 60 * 1000,
-    // Only thrown errors retry here — a rejected token comes back as a plain
-    // null, not a throw. So this is purely "the phone's connection blinked",
-    // which on shop mobile data it regularly does.
+    // Only thrown errors retry (a rejected token is a plain null), so this covers a blinking connection.
     retry: 1,
   });
 
@@ -51,7 +47,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(SESSION_QUERY_KEY, session.user);
       return session.user;
     },
-    [queryClient]
+    [queryClient],
+  );
+
+  const loginWithPasskey = useCallback(
+    async (autofill?: boolean) => {
+      const session = await signInWithPasskey(autofill);
+      queryClient.setQueryData(SESSION_QUERY_KEY, session.user);
+      return session.user;
+    },
+    [queryClient],
   );
 
   const logout = useCallback(async () => {
@@ -60,7 +65,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   return (
-    <SessionContext.Provider value={{ user: user ?? null, isLoading, isError, refresh, login, logout }}>
+    <SessionContext.Provider
+      value={{ user: user ?? null, isLoading, isError, refresh, login, loginWithPasskey, logout }}
+    >
       {children}
     </SessionContext.Provider>
   );
@@ -68,6 +75,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 export function useSession(): SessionContextValue {
   const ctx = useContext(SessionContext);
-  if (!ctx) throw new Error("useSession must be used within a SessionProvider");
+  if (!ctx) {
+    throw new Error("useSession must be used within a SessionProvider");
+  }
   return ctx;
 }

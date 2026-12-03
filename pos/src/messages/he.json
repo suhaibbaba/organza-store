@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "אורגנזה",
+    "name": "ניהול חנות",
     "tagline": "מסך מכירה",
     "sandbox": "ניסיוני"
   },
@@ -24,7 +24,10 @@
       "ADMIN": "מנהל מערכת",
       "MANAGER": "מנהל",
       "EMPLOYEE": "עובד"
-    }
+    },
+    "profile": "הפרופיל שלי",
+    "cancel": "ביטול",
+    "switchUser": "החלפת משתמש"
   },
   "stock": {
     "out": "אזל מהמלאי",
@@ -53,14 +56,16 @@
       "title": "התחברות",
       "subtitle": "הזן דוא\"ל וסיסמה כדי להמשיך.",
       "emailLabel": "דוא\"ל",
-      "emailPlaceholder": "you@organza.test",
+      "emailPlaceholder": "you@store.test",
       "passwordLabel": "סיסמה",
       "passwordPlaceholder": "הזן את הסיסמה",
       "submit": "התחברות",
       "submitting": "מתחבר…",
       "error": "דוא\"ל או סיסמה שגויים.",
       "tooManyAttempts": "יותר מדי ניסיונות בזמן קצר. המתן דקה ונסה שוב.",
-      "accountDeactivated": "החשבון הזה הושבת. בקש ממנהל להפעיל אותו מחדש."
+      "accountDeactivated": "החשבון הזה הושבת. בקש ממנהל להפעיל אותו מחדש.",
+      "usePasscode": "כניסה עם קוד גישה",
+      "passkey": "כניסה עם מפתח גישה"
     },
     "forgotPassword": {
       "link": "שכחת סיסמה?",
@@ -73,6 +78,12 @@
       "sentTitle": "בדוק/בדקי את המייל",
       "sentBody": "אם הכתובת שייכת לחשבון, קישור לבחירת סיסמה חדשה בדרך. כדאי לבדוק גם בתיקיית הספאם.",
       "back": "חזרה להתחברות"
+    },
+    "passkey": {
+      "alreadyAdded": "למכשיר הזה כבר יש מפתח גישה לחשבון שלך.",
+      "signInAgain": "לביטחונך, יש לצאת ולהיכנס שוב עם הסיסמה, ואז להוסיף את מפתח הגישה.",
+      "notOnAccount": "מפתח הגישה הזה הוסר מהחשבון. יש להיכנס עם הסיסמה.",
+      "failed": "מפתח הגישה לא עבד. אפשר לנסות שוב או להיכנס עם הסיסמה."
     }
   },
   "sell": {
@@ -157,7 +168,9 @@
       "add": "הוספה לסל",
       "addNamed": "הוספת {name}",
       "addCount": "הוספת {count, plural, one {פריט אחד} two {{count, number, plain} פריטים} other {{count, number, plain} פריטים}} לסל",
-      "selectedCount": "{count, plural, one {נבחר פריט אחד} two {נבחרו {count, number, plain} פריטים} other {נבחרו {count, number, plain} פריטים}}"
+      "selectedCount": "{count, plural, one {נבחר פריט אחד} two {נבחרו {count, number, plain} פריטים} other {נבחרו {count, number, plain} פריטים}}",
+      "numberedPhotoAlt": "תמונת הקולקציה עם המספרים",
+      "numberedPoint": "מספר {number}"
     },
     "cart": {
       "title": "המכירה הנוכחית",
@@ -168,15 +181,14 @@
       "increase": "הגדלת הכמות — {name}",
       "decrease": "הקטנת הכמות — {name}",
       "remove": "הסרת {name} מהמכירה",
-      "removeConfirmTitle": "להסיר את הפריט הזה מהמכירה?",
-      "removeConfirmYes": "הסרה",
-      "removeConfirmKeep": "השארה",
       "addDiscount": "הנחה",
       "discountFor": "הנחה על {name}",
       "stockCap": "{count, plural, one {זה הפריט האחרון במלאי} two {אלה כל {count, number, plain} הפריטים במלאי} other {אלה כל {count, number, plain} הפריטים במלאי}}",
       "discountApplied": "הנחה {value} · ‎−{amount}",
       "discountValue": "הנחה {value}",
-      "quickSold": "מכירה מהירה"
+      "quickSold": "מכירה מהירה",
+      "removed": "{name} הוסר מהעגלה",
+      "undo": "ביטול"
     },
     "discount": {
       "title": "הוספת הנחה",
@@ -213,9 +225,19 @@
       "editOrderDiscount": "עריכת ההנחה על המכירה",
       "submit": "סיום המכירה",
       "submitting": "שומר…",
-      "whatsappOrder": "הזמנת וואטסאפ",
       "orderDiscountApplied": "הנחה על המכירה ({value})",
-      "giftOrder": "מסירה כמתנה"
+      "channelLabel": "אופן המכירה",
+      "channelStore": "בחנות",
+      "channelWhatsapp": "וואטסאפ",
+      "paymentLabel": "תשלום",
+      "paymentPaid": "שולם",
+      "paymentCredit": "בהקפה",
+      "giftLabel": "מתנה, בלי תשלום",
+      "finishSale": "השלמת המכירה · {total}",
+      "finishCredit": "המשך מכירה בהקפה",
+      "finishWhatsapp": "המשך הזמנת וואטסאפ",
+      "finishGift": "המשך מתנה",
+      "giftTotal": "מתנה — אין מה לשלם"
     },
     "success": {
       "title": "המכירה הושלמה",
@@ -227,7 +249,18 @@
       "whatsappOrderNumber": "הזמנה {number}",
       "giftTitle": "המתנה נרשמה",
       "giftCount": "{count, plural, one {פריט אחד} two {שני פריטים} other {{count, number, plain} פריטים}}",
-      "giftNextStep": "הפריטים ירדו מהמלאי ולא נגבה שום תשלום."
+      "giftNextStep": "הפריטים ירדו מהמלאי ולא נגבה שום תשלום.",
+      "creditBalance": "נשאר לתשלום {amount}",
+      "exchangeTitle": "ההחלפה הושלמה",
+      "exchangeOrderNumbers": "מהזמנה {original} · הזמנה חדשה {number}",
+      "exchangeSettled": {
+        "EVEN": "אין מה לשלם",
+        "PAID": "הלקוח שילם את ההפרש",
+        "DEBT": "נוסף לחוב הלקוח",
+        "WAIVED": "ויתרנו על ההפרש",
+        "REFUNDED": "להחזיר ללקוח {amount}",
+        "KEPT": "החנות שמרה את ההפרש"
+      }
     },
     "whatsapp": {
       "title": "הזמנת וואטסאפ",
@@ -252,9 +285,10 @@
         "locationHint": "הדבקת הקואורדינטות מוואטסאפ בשדה קו הרוחב תמלא את שני השדות.",
         "latitude": "קו רוחב",
         "longitude": "קו אורך",
-        "note": "הערה (רשות)",
+        "note": "הערה",
         "notePlaceholder": "פרטים נוספים על ההזמנה…"
-      }
+      },
+      "creditToggle": "בהקפה"
     },
     "gift": {
       "title": "מסירה כמתנה",
@@ -287,6 +321,132 @@
       "added": "{name} נוסף למכירה.",
       "emptyPrompt": "הפריט לא במערכת? מכרו אותו עכשיו והשלימו את פרטיו אחר כך.",
       "cancel": "ביטול"
+    },
+    "screen": {
+      "cartTitle": "סל",
+      "clear": "הסרת הכול",
+      "clearConfirmTitle": "להסיר את כל הפריטים מהסל?",
+      "clearConfirmYes": "הסרת הכול",
+      "categoriesTitle": "קטגוריות",
+      "productsTitle": "מוצרים",
+      "productCount": "{count, plural, one {מוצר אחד} other {{count, number, plain} מוצרים}}",
+      "subtotal": "סכום ביניים",
+      "discount": "הנחה",
+      "editDiscount": "עריכת ההנחה על המכירה",
+      "viewCart": "הצגת הסל וסיום המכירה",
+      "scan": "סריקת ברקוד",
+      "searchPlaceholder": "חיפוש לפי שם או ברקוד",
+      "searchPlaceholderShort": "חיפוש מוצר",
+      "add": "הוספת {name} לסל",
+      "addToCart": "הוספה לסל",
+      "cartCount": "{count, plural, zero {הסל ריק} one {פריט אחד בסל} two {שני פריטים בסל} other {{count, number, plain} פריטים בסל}}",
+      "clearConfirmConsequence": "כל הפריטים וההנחות במכירה הזו יימחקו."
+    },
+    "credit": {
+      "title": "מכירה בהקפה",
+      "subtitle": "הפריטים נמכרים עכשיו; הלקוח משלם מאוחר יותר, בבת אחת או בחלקים.",
+      "customer": "לקוח",
+      "searchLabel": "חיפוש לקוח",
+      "searchPlaceholder": "שם או טלפון",
+      "searching": "מחפש…",
+      "noMatches": "לא נמצא לקוח. הוסיפו אותו כלקוח חדש.",
+      "newCustomer": "לקוח חדש",
+      "newName": "שם",
+      "newNamePlaceholder": "שם הלקוח",
+      "newPhone": "טלפון",
+      "addCustomer": "הוספת לקוח",
+      "back": "חזרה",
+      "changeCustomer": "בחירת לקוח אחר",
+      "alreadyOwes": "כבר חייב {amount}",
+      "customerRequired": "בחרו או הוסיפו את הלקוח שחייב.",
+      "paidNow": "שולם עכשיו",
+      "paidNowHint": "השאירו ריק אם לא שולם דבר היום.",
+      "paidNowTooMuch": "יותר מסה״כ המכירה.",
+      "remaining": "נשאר לתשלום",
+      "keptTitle": "שמור בחנות",
+      "keptHint": "סמנו את הפריטים שהלקוח לא לוקח היום.",
+      "cancel": "ביטול",
+      "confirm": "מכירה בהקפה",
+      "saving": "שומר…"
+    },
+    "exchange": {
+      "open": "החלפה",
+      "title": "החלפת פריטים",
+      "findSubtitle": "מצאו את המכירה שממנה הגיעו הפריטים: הקלידו את מספרה, סרקו פריט, או בחרו מהמכירות האחרונות.",
+      "pickSubtitle": "בחרו את הפריטים שהלקוח החזיר.",
+      "searchLabel": "מספר הזמנה, לקוח או ברקוד פריט",
+      "searchPlaceholder": "מספר הזמנה, שם, טלפון או ברקוד",
+      "searchHint": "סורק הקופה ממלא את התיבה הזו כל עוד היא פתוחה.",
+      "cameraOn": "סריקת פריט",
+      "cameraOff": "סגירת המצלמה",
+      "withPiece": "מכירות עם הפריט {code}",
+      "matches": "מכירות מתאימות",
+      "recent": "מכירות אחרונות",
+      "searchFailed": "לא הצלחנו לטעון את המכירות. נסו שוב.",
+      "noMatches": "אין מכירה מתאימה.",
+      "noSales": "אין מכירות עדיין.",
+      "showMore": "הצג עוד",
+      "orderNumber": "הזמנה #{number}",
+      "notExchangeable": "לא ניתן להחליף",
+      "itemsMore": "{names} +{count, number, plain}",
+      "itemSeparator": ", ",
+      "whenWho": "{when} · {name}",
+      "otherSale": "בחירת מכירה אחרת",
+      "piecesTitle": "פריטים שחוזרים",
+      "paidEach": "{amount} ליחידה · {count, plural, one {נותר {count, number, plain}} other {נותרו {count, number, plain}}}",
+      "alreadyBack": "כבר הוחזר",
+      "decrease": "פריט אחד פחות של {name}",
+      "increase": "פריט אחד נוסף של {name}",
+      "quantity": "כמה פריטים של {name} חוזרים",
+      "creditLabel": "{count, plural, =0 {עוד לא נבחר דבר} one {שווי פריט אחד} other {שווי {count, number, plain} פריטים}}",
+      "continue": "המשך — הוספת הפריטים החדשים",
+      "pieceTimes": "{name} ×{count, number, plain}",
+      "bannerTitle": "החלפה מ{order} · {count, plural, one {פריט אחד הוחזר} other {{count, number, plain} פריטים הוחזרו}}",
+      "editReturns": "שינוי הפריטים שהוחזרו",
+      "cancel": "ביטול ההחלפה",
+      "finish": "השלמת ההחלפה",
+      "emptyTitle": "הוסיפו את הפריטים החדשים",
+      "emptyHint": "סרקו או חפשו את מה שהלקוח לוקח במקום.",
+      "newTotal": "פריטים חדשים",
+      "returnedValue": "פריטים שהוחזרו",
+      "side": {
+        "customer": "הלקוח משלם",
+        "shop": "להחזיר ללקוח",
+        "even": "החלפה שווה"
+      },
+      "noQuickSell": "פריט שהוקלד ידנית לא יכול להיכלל בהחלפה. הסירו אותו או מכרו אותו בנפרד.",
+      "confirmTitle": "החלפה מהזמנה #{number}",
+      "evenHint": "לפריטים אותו שווי, כך שלא עובר כסף.",
+      "settlementLabel": "איך הוסדר ההפרש?",
+      "settlement": {
+        "EVEN": {
+          "label": "שווה",
+          "hint": "לא עובר כסף."
+        },
+        "PAID": {
+          "label": "הלקוח שילם {amount}",
+          "hint": "ההפרש נכנס לקופה עכשיו."
+        },
+        "DEBT": {
+          "label": "הלקוח חייב {amount}",
+          "hint": "נרשם כחוב בחשבון הלקוח."
+        },
+        "WAIVED": {
+          "label": "ויתור על ההפרש",
+          "hint": "ה-{amount} ניתן כהנחה על הפריטים החדשים."
+        },
+        "REFUNDED": {
+          "label": "הוחזרו {amount}",
+          "hint": "ההפרש יוצא מהקופה עכשיו."
+        },
+        "KEPT": {
+          "label": "החנות שומרת {amount}",
+          "hint": "לא מוחזר דבר; ההפרש נשאר בחנות."
+        }
+      },
+      "back": "חזרה",
+      "saving": "שומר…",
+      "confirm": "אישור ההחלפה"
     }
   },
   "errors": {
@@ -312,7 +472,25 @@
     "validationInvalidPhone": "יש להזין מספר טלפון תקין.",
     "orderCustomerRequired": "יש להזין את שם הלקוח ומספר הטלפון.",
     "orderLocationInvalid": "המיקום אינו תקין. יש להזין קו רוחב וקו אורך יחד.",
-    "rateLimited": "יותר מדי ניסיונות בזמן קצר. המתן/י רגע ונסה/י שוב."
+    "rateLimited": "יותר מדי ניסיונות בזמן קצר. המתן/י רגע ונסה/י שוב.",
+    "profileWrongPassword": "הסיסמה הנוכחית שגויה.",
+    "profileSessionNotFound": "המכשיר הזה כבר נותק.",
+    "phoneDuplicate": "מספר טלפון זה כבר בשימוש.",
+    "whatsappDuplicate": "מספר וואטסאפ זה כבר בשימוש.",
+    "orderCreditInvalid": "מכירה בהקפה היא מכירה בחנות עם לקוח שנבחר.",
+    "orderPaymentExceedsBalance": "הסכום גבוה מהיתרה.",
+    "customerNotFound": "הלקוח לא נמצא.",
+    "customerPhoneTaken": "מספר הטלפון כבר רשום ללקוח אחר.",
+    "passcodeFormat": "קוד הגישה הוא שש ספרות.",
+    "posDeviceUnknown": "המכשיר הזה לא מכיר אתכם. היכנסו עם אימייל וסיסמה.",
+    "posPasscodeWrong": "קוד גישה שגוי.",
+    "posPasscodeLocked": "יותר מדי ניסיונות שגויים. היכנסו עם אימייל וסיסמה.",
+    "profilePasskeyNotFound": "מפתח הגישה הזה כבר לא בחשבון.",
+    "orderNotExchangeable": "לא ניתן להחליף את המכירה הזו: רק מכירה שהסתיימה ושולמה.",
+    "orderExchangeQuickSell": "פריט שהוקלד ידנית לא יכול להיכלל בהחלפה. הסירו אותו או מכרו אותו בנפרד.",
+    "orderExchangeSettlementInvalid": "אופן ההסדר לא מתאים להפרש. בדקו את הסכומים ונסו שוב.",
+    "orderExchangeCustomerRequired": "בחרו מי חייב את ההפרש.",
+    "orderHasExchanges": "למכירה הזו יש החלפה, ולכן אי אפשר לשנות או למחוק אותה."
   },
   "pwa": {
     "version": {
@@ -322,10 +500,135 @@
       "copied": "הועתק"
     },
     "update": {
-      "title": "גרסה חדשה מוכנה",
-      "description": "הקישו כדי לקבל את הגרסה החדשה. זה לוקח רגע, ושום דבר שנשמר לא הולך לאיבוד.",
-      "action": "עדכון עכשיו",
-      "updating": "מעדכן…"
+      "updating": "מעדכן לגרסה החדשה ביותר…"
     }
+  },
+  "profile": {
+    "title": "הפרופיל שלי",
+    "subtitle": "החשבון שלך: פרטים, סיסמה, מכשירים ושפה.",
+    "header": {
+      "email": "אימייל",
+      "phone": "טלפון",
+      "memberSince": "חבר/ה מאז"
+    },
+    "sections": {
+      "details": {
+        "title": "פרטים אישיים",
+        "description": "השם והמספרים שלך, כפי ששאר הצוות רואה אותם."
+      },
+      "devices": {
+        "title": "מכשירים מחוברים",
+        "description": "היכן החשבון שלך מחובר כרגע."
+      },
+      "password": {
+        "title": "סיסמה",
+        "description": "שינוי הסיסמה מנתק אותך מכל המכשירים האחרים."
+      },
+      "language": {
+        "title": "שפה",
+        "description": "בשימוש במכשיר הזה עכשיו, ובכל פעם שתתחבר/י."
+      },
+      "passcode": {
+        "title": "קוד גישה",
+        "description": "שש ספרות שפותחות את הקופה אחרי שהיא ננעלת."
+      },
+      "passkeys": {
+        "title": "מפתחות גישה",
+        "description": "כניסה עם Face ID, טביעת אצבע או Windows Hello במקום סיסמה."
+      }
+    },
+    "details": {
+      "name": "שם מלא",
+      "namePlaceholder": "השם המלא שלך",
+      "phone": "מספר טלפון",
+      "whatsapp": "וואטסאפ",
+      "whatsappHint": "רק אם הוא שונה ממספר הטלפון.",
+      "email": "אימייל",
+      "emailNote": "זו הכתובת שאיתה מתחברים. רק מנהל/ת יכול/ה לשנות אותה.",
+      "saved": "הפרטים שלך נשמרו."
+    },
+    "password": {
+      "open": "שינוי סיסמה",
+      "title": "שינוי סיסמה",
+      "description": "הזן/י את הסיסמה הנוכחית, ואז את החדשה פעמיים.",
+      "current": "סיסמה נוכחית",
+      "currentPlaceholder": "הסיסמה הנוכחית שלך",
+      "new": "סיסמה חדשה",
+      "newPlaceholder": "בחר/י סיסמה חדשה",
+      "newNote": "לפחות 8 תווים.",
+      "confirm": "חזרה על הסיסמה החדשה",
+      "confirmPlaceholder": "חזרה על הסיסמה החדשה",
+      "submit": "שינוי סיסמה",
+      "changed": "הסיסמה שונתה. המכשירים האחרים שלך נותקו.",
+      "mismatch": "שתי הסיסמאות אינן תואמות."
+    },
+    "language": {
+      "label": "שפת הממשק"
+    },
+    "devices": {
+      "browserOn": "{browser} ב-{system}",
+      "unknownDevice": "מכשיר לא מזוהה",
+      "thisDevice": "המכשיר הזה",
+      "lastActive": "פעילות אחרונה {when}",
+      "signOut": "ניתוק",
+      "signOutTitle": "לנתק את המכשיר הזה?",
+      "signOutConsequence": "מי שמשתמש בו יצטרך להתחבר מחדש.",
+      "signedOut": "המכשיר נותק.",
+      "signOutOthers": "ניתוק כל המכשירים האחרים",
+      "signOutOthersTitle": "לנתק את כל המכשירים האחרים?",
+      "signOutOthersConsequence": "כל מכשיר מלבד זה יצטרך להתחבר מחדש.",
+      "signedOutOthers": "כל המכשירים האחרים נותקו.",
+      "onlyThisDevice": "את/ה מחובר/ת רק במכשיר הזה."
+    },
+    "back": "חזרה למכירה",
+    "passkeys": {
+      "unnamed": "מפתח גישה",
+      "synced": "מסונכרן בין המכשירים",
+      "oneDevice": "במכשיר אחד",
+      "added": "נוסף ב-{when}",
+      "remove": "הסרת מפתח הגישה {name}",
+      "removeTitle": "להסיר את מפתח הגישה?",
+      "removeConsequence": "הוא יפסיק להכניס אותך. הסיסמה ממשיכה לעבוד.",
+      "removeConfirm": "הסרה",
+      "addedToast": "מפתח הגישה נוסף. בפעם הבאה אפשר להיכנס איתו.",
+      "removedToast": "מפתח הגישה הוסר.",
+      "loadFailed": "לא ניתן לטעון את מפתחות הגישה.",
+      "empty": "אין עדיין מפתחות גישה. כדאי להוסיף אחד בטלפון או במחשב העיקרי.",
+      "add": "הוספת מפתח גישה",
+      "unsupported": "הדפדפן הזה לא תומך במפתחות גישה."
+    }
+  },
+  "passcode": {
+    "enter": "קוד גישה",
+    "enterNote": "{length} ספרות שפותחות את הקופה אחרי שהיא ננעלת.",
+    "confirm": "הקלדה חוזרת",
+    "confirmNote": "הקלידו שוב את אותן ספרות.",
+    "mismatch": "הקודים לא תואמים. התחילו מחדש.",
+    "saved": "קוד הגישה נשמר.",
+    "saving": "שומר",
+    "setupTitle": "בחירת קוד גישה",
+    "setupDescription": "הקופה ננעלת כשלא משתמשים בה. פותחים אותה בקוד שלכם במקום אימייל וסיסמה.",
+    "signOut": "התנתקות",
+    "change": "שינוי קוד גישה",
+    "changeTitle": "שינוי קוד גישה",
+    "changeDescription": "הקלידו את הקוד החדש פעמיים."
+  },
+  "lock": {
+    "title": "מי מוכר עכשיו?",
+    "description": "בחרו את שמכם והקלידו את קוד הגישה.",
+    "passcode": "קוד גישה",
+    "unlocking": "פותח",
+    "changePerson": "מישהו אחר",
+    "usePassword": "כניסה עם אימייל וסיסמה",
+    "lockedOut": "יותר מדי ניסיונות שגויים. היכנסו עם אימייל וסיסמה כדי לפתוח את הקופה.",
+    "loadFailed": "לא ניתן לטעון את האנשים במכשיר הזה.",
+    "retry": "לנסות שוב"
+  },
+  "desktop": {
+    "minimize": "מזעור החלון",
+    "close": "סגירת האפליקציה",
+    "closeConfirmTitle": "לסגור את האפליקציה?",
+    "closeConfirmConsequence": "הפריטים שבסל כרגע יימחקו. החשבון שלך נשאר מחובר במכשיר הזה.",
+    "closeConfirmYes": "סגירה"
   }
 }

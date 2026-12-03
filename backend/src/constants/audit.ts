@@ -12,6 +12,9 @@ export const AUDIT_ENTITY = {
   EXPENSE: "Expense",
   EXPENSE_CATEGORY: "ExpenseCategory",
   CASH_SESSION: "CashSession",
+  CUSTOMER: "Customer",
+  SUPPLIER: "Supplier",
+  SUPPLIER_INVOICE: "SupplierInvoice",
   // Requests themselves are audited too: "who asked for this price" and "who
   // agreed to it" are separate questions from "what did the price become".
   CHANGE_REQUEST: "ChangeRequest",
@@ -19,4 +22,8 @@ export const AUDIT_ENTITY = {
   // answerable by filtering rather than by reading a diff. entityId is the
   // role the change was made to (spec.md "Editable role permissions").
   ROLE_PERMISSION: "RolePermission",
+  // A tablet that people unlock with a passcode; entityId is the device.
+  POS_DEVICE: "PosDevice",
+  // A staff member's passkey; entityId is the passkey, the user is the one who added or removed it.
+  PASSKEY: "Passkey",
 } as const;

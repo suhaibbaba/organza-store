@@ -7,22 +7,34 @@ import {
   ReceiptText,
   HandCoins,
   ChartColumn,
+  ChartNoAxesCombined,
   ClipboardCheck,
   Users,
   ShieldCheck,
   Settings,
+  WalletMinimal,
+  Contact,
+  Truck,
+  ShoppingBag,
+  Package,
+  Landmark,
+  Building2,
 } from "lucide-react";
-import type { NavItem } from "@/types/nav";
+import type { NavEntry, NavItem } from "@/types/nav";
 
 // CLAUDE.md rule 5 / task spec: Users + Settings are Admin-only in the nav;
 // everything else is visible to every authenticated role.
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: "dashboard", href: "/dashboard", icon: LayoutDashboard, action: "dashboard.view" },
   { key: "orders", href: "/orders", icon: ReceiptText, action: "order.view" },
+  // What sold in a range and which pieces left the shop; a shop-wide figure, so its own action (rule 19).
+  { key: "salesLog", href: "/sales", icon: ChartNoAxesCombined, action: "sales.view" },
   // Money still with the delivery company. Gated on the permission that lets
   // someone settle it, so an Employee — who may take orders but never declare
   // their money received — doesn't see a screen they can't act on.
   { key: "collection", href: "/orders/collection", icon: HandCoins, action: "order.markCollected" },
+  // Customers and what each owes on credit (spec.md "Customers and selling on credit").
+  { key: "customers", href: "/customers", icon: Contact, action: "customer.view" },
   { key: "products", href: "/products", icon: Shirt, action: "product.view" },
   { key: "inventory", href: "/inventory", icon: Boxes, action: "inventory.view" },
   // Barcode labels. Every role can print (CLAUDE.md rule 13: a new piece
@@ -36,6 +48,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
   // from an Employee. Cost and profit inside the page are gated again, and
   // separately, by product.viewCost (CLAUDE.md rule 19).
   { key: "reports", href: "/reports", icon: ChartColumn, action: "report.view" },
+  // What the shop spent; reading it is Admin/Manager, the same gate as the API.
+  { key: "expenses", href: "/expenses", icon: WalletMinimal, action: "expense.view" },
+  // What the shop bought and still owes; Admin only as shipped, since an invoice shows what the stock cost.
+  { key: "suppliers", href: "/suppliers", icon: Truck, action: "supplier.view" },
   // Changes waiting on somebody (spec.md "Employee change approvals").
   // Gated on the permission to READ requests, which every role holds — an
   // Admin comes here to decide, an Employee to see their own edit waiting
@@ -52,17 +68,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "settings", href: "/settings", icon: Settings, action: "settings.manage" },
 ] as const;
 
-// Bottom nav (mobile) shows these directly; everything else lives in the
-// "More" sheet, reachable via one extra tap. Orders earns a slot over
-// Categories: incoming orders are checked many times a day, while the
-// category tree is set up once and rarely revisited.
-//
-// A tuple, not a string[], so the solid-icon table can be typed against it:
-// every tab here MUST have a drawn solid twin (components/icons/
-// nav-solid-icons.tsx) or the build fails. Outline vs solid is how this bar
-// says which tab you are on — a difference you can see across a room, unlike a
-// tint — and that only holds if the solid is legible, which only holds if
-// somebody drew it.
-export const PRIMARY_NAV_KEYS = ["dashboard", "orders", "products", "inventory"] as const;
+// One tree for the sidebar and the phone menu: single pages stay on top, related pages fold into a group.
+export const NAV_TREE: readonly NavEntry[] = [
+  { kind: "item", key: "dashboard" },
+  { kind: "group", key: "sales", icon: ShoppingBag, items: ["salesLog", "orders", "collection", "customers"] },
+  { kind: "group", key: "catalogue", icon: Package, items: ["products", "inventory", "labels", "categories"] },
+  { kind: "group", key: "finance", icon: Landmark, items: ["reports", "expenses", "suppliers"] },
+  { kind: "item", key: "changeRequests" },
+  { kind: "group", key: "manage", icon: Building2, items: ["users", "permissions", "settings"] },
+];
 
-export type PrimaryNavKey = (typeof PRIMARY_NAV_KEYS)[number];
+// The group the design system link joins (Admin role only).
+export const DESIGN_SYSTEM_NAV_GROUP = "manage";

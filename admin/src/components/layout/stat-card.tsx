@@ -1,74 +1,113 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ExplainedLabel } from "@/components/figures/explained-label";
-import { testSelectorFor } from "@organza/shared/lib/testSelector";
+import { Link } from "@/i18n/navigation";
+import { testSelectorFor } from "@store/shared/lib/testSelector";
 import { cn } from "@/lib/utils";
 import type { StatCardTone } from "@/types/layout";
 
 interface StatCardProps {
   label: string;
-  // Already formatted, in the store's currency where it is money (CLAUDE.md
-  // rule 14 — the symbol comes from Settings, never from here).
+  // Already formatted; money in the Settings currency (rule 14).
   value: ReactNode;
   hint?: ReactNode;
-  // Plain language, one or two sentences: what this figure means and what it
-  // does NOT mean. Omit it and no (?) is rendered.
+  // What the figure means and does not mean; omit for no (?).
   tooltip?: string;
   tone?: StatCardTone;
-  // Which figure this is — "sales-total", "orders-count". Rendered as
-  // `stat-card-<name>` with the figure itself under it, because "the third
-  // box" is not a description of a number somebody is querying.
+  // Rendered as `stat-card-<name>`, with `stat-card-value-<name>` for the figure.
   name?: string;
+  // A tinted tile beside the label, in the figure's tone.
+  icon?: LucideIcon;
   className?: string;
+  style?: CSSProperties;
+  // Makes the whole card open this page; the (?) stays its own button above the link.
+  href?: string;
+  // What the link opens, for screen readers ("Open today's sales").
+  linkLabel?: string;
 }
 
 const TONE_CLASS: Record<StatCardTone, string> = {
-  default: "text-foreground",
-  success: "text-success",
-  warning: "text-warning",
+  default: "text-ink",
+  success: "text-success-700",
+  warning: "text-warning-700",
 };
 
-// One figure, on a card: the label with its (?) explanation, the number, and
-// an optional line of context under it.
-//
-// The explanation is the app's existing ExplainedLabel — a 44px tap target
-// that expands the sentence inline rather than a hover tooltip, because ~95%
-// of use is on a phone where there is no hover and a floating bubble clips at
-// the edge of a narrow screen. The accessible name is the same `figures.explain`
-// sentence every figure in the app already uses.
-//
-// No fixed height: an Arabic label that wraps to two lines makes the card
-// taller, it does not get clipped.
-export function StatCard({ label, value, hint, tooltip, tone = "default", name, className }: StatCardProps) {
+const ICON_TILE_CLASS: Record<StatCardTone, string> = {
+  default: "bg-primary-100 text-primary-700",
+  success: "bg-success-100 text-success-700",
+  warning: "bg-warning-100 text-warning-700",
+};
+
+// Compact and flat: icon, label and (?) on one line (stacked on phones), the figure under it.
+export function StatCard({
+  label,
+  value,
+  hint,
+  tooltip,
+  tone = "default",
+  name,
+  icon: Icon,
+  className,
+  style,
+  href,
+  linkLabel,
+}: StatCardProps) {
   const tFigures = useTranslations("figures");
 
   return (
     <div
-      className={cn("flex min-w-0 flex-col rounded-lg bg-muted/40 p-4", className)}
+      className={cn(
+        "flex min-w-0 flex-col gap-2 rounded-panel border border-line bg-surface p-4",
+        href &&
+          "relative cursor-pointer transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-card has-[a:focus-visible]:border-primary-300",
+        className,
+      )}
+      style={style}
       data-test-selector={testSelectorFor("stat-card", name)}
     >
-      <ExplainedLabel
-        label={label}
-        description={tooltip}
-        toggleLabel={tFigures("explain", { label })}
-        // The (?) sits in the card's corner rather than tight against the
-        // label — `justify-between`, so it mirrors in Arabic on its own.
-        rowClassName="justify-between gap-2"
-      />
+      {/* Wraps rather than a container query (iOS 15 has none): a narrow card puts the label under the icon. */}
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2">
+        {Icon && (
+          <span
+            className={cn("grid size-8 shrink-0 place-items-center rounded-control", ICON_TILE_CLASS[tone])}
+            aria-hidden="true"
+          >
+            <Icon className="size-4" />
+          </span>
+        )}
+        <ExplainedLabel
+          className={cn("min-w-[8rem] flex-1", href && "[&_button]:relative [&_button]:z-10")}
+          rowClassName="min-h-8"
+          labelClassName="text-meta font-medium"
+          label={label}
+          description={tooltip}
+          toggleLabel={tFigures("explain", { label })}
+        />
+      </div>
 
-      {/* break-words, not truncate: a long figure in a narrow column has to
-          wrap rather than be silently cut in half — a clipped amount is worse
-          than an ugly one. tabular-nums keeps the digits in step. */}
-      <p
-        className={cn("mt-1.5 break-words text-2xl font-medium tabular-nums", TONE_CLASS[tone])}
-        data-test-selector={testSelectorFor("stat-card-value", name)}
-      >
-        {value}
-      </p>
-
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+      <div className="flex min-w-0 flex-col gap-0.5">
+        {/* break-words, not truncate: a clipped amount is worse than an ugly one. */}
+        <p
+          className={cn("break-words text-title font-semibold tracking-tight tabular-nums", TONE_CLASS[tone])}
+          data-test-selector={testSelectorFor("stat-card-value", name)}
+        >
+          {href ? (
+            <Link
+              href={href}
+              aria-label={linkLabel}
+              className="rounded-control focus-link after:absolute after:inset-0 after:rounded-panel after:content-['']"
+            >
+              {value}
+            </Link>
+          ) : (
+            value
+          )}
+        </p>
+        {hint && <p className="text-meta text-ink-subtle">{hint}</p>}
+      </div>
     </div>
   );
 }

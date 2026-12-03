@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Organza",
+    "name": "Store Management",
     "tagline": "Point of sale",
     "sandbox": "SANDBOX"
   },
@@ -24,7 +24,10 @@
       "ADMIN": "Admin",
       "MANAGER": "Manager",
       "EMPLOYEE": "Employee"
-    }
+    },
+    "profile": "My profile",
+    "cancel": "Cancel",
+    "switchUser": "Switch user"
   },
   "stock": {
     "out": "Out of stock",
@@ -53,14 +56,16 @@
       "title": "Log in",
       "subtitle": "Enter your email and password to continue.",
       "emailLabel": "Email",
-      "emailPlaceholder": "you@organza.test",
+      "emailPlaceholder": "you@store.test",
       "passwordLabel": "Password",
       "passwordPlaceholder": "Enter your password",
       "submit": "Log in",
       "submitting": "Logging in…",
       "error": "Wrong email or password.",
       "tooManyAttempts": "Too many attempts in a short time. Wait a minute and try again.",
-      "accountDeactivated": "This account has been switched off. Ask an admin to turn it back on."
+      "accountDeactivated": "This account has been switched off. Ask an admin to turn it back on.",
+      "usePasscode": "Use a passcode instead",
+      "passkey": "Sign in with a passkey"
     },
     "forgotPassword": {
       "link": "Forgot your password?",
@@ -73,6 +78,12 @@
       "sentTitle": "Check your email",
       "sentBody": "If that address belongs to an account, a link to choose a new password is on its way. Check the spam folder too.",
       "back": "Back to sign in"
+    },
+    "passkey": {
+      "alreadyAdded": "This device already has a passkey for your account.",
+      "signInAgain": "For your safety, sign out and sign in again with your password, then add the passkey.",
+      "notOnAccount": "This passkey was removed from your account. Sign in with your password.",
+      "failed": "The passkey didn't work. Try again or sign in with your password."
     }
   },
   "sell": {
@@ -157,7 +168,9 @@
       "add": "Add to the sale",
       "addNamed": "Add {name}",
       "addCount": "Add {count, plural, one {{count, number, plain} item} other {{count, number, plain} items}} to the sale",
-      "selectedCount": "{count, plural, one {{count, number, plain} chosen} other {{count, number, plain} chosen}}"
+      "selectedCount": "{count, plural, one {{count, number, plain} chosen} other {{count, number, plain} chosen}}",
+      "numberedPhotoAlt": "The collection photo with its numbers",
+      "numberedPoint": "Number {number}"
     },
     "cart": {
       "title": "Current sale",
@@ -168,15 +181,14 @@
       "increase": "Increase quantity — {name}",
       "decrease": "Decrease quantity — {name}",
       "remove": "Remove {name} from the sale",
-      "removeConfirmTitle": "Remove this item from the sale?",
-      "removeConfirmYes": "Remove",
-      "removeConfirmKeep": "Keep",
       "addDiscount": "Discount",
       "discountFor": "Discount on {name}",
       "stockCap": "{count, plural, one {That's the last one in stock} other {That's all {count, number, plain} in stock}}",
       "discountApplied": "{value} discount · −{amount}",
       "discountValue": "{value} discount",
-      "quickSold": "Quick sell"
+      "quickSold": "Quick sell",
+      "removed": "{name} removed from the cart",
+      "undo": "Undo"
     },
     "discount": {
       "title": "Add a discount",
@@ -213,9 +225,19 @@
       "editOrderDiscount": "Edit sale discount",
       "submit": "Complete sale",
       "submitting": "Saving…",
-      "whatsappOrder": "WhatsApp order",
       "orderDiscountApplied": "Sale discount ({value})",
-      "giftOrder": "Give as gift"
+      "channelLabel": "How it is sold",
+      "channelStore": "In the shop",
+      "channelWhatsapp": "WhatsApp",
+      "paymentLabel": "Payment",
+      "paymentPaid": "Paid",
+      "paymentCredit": "On credit",
+      "giftLabel": "Gift, nothing paid",
+      "finishSale": "Complete sale · {total}",
+      "finishCredit": "Continue on credit",
+      "finishWhatsapp": "Continue WhatsApp order",
+      "finishGift": "Continue gift",
+      "giftTotal": "Gift — nothing to pay"
     },
     "success": {
       "title": "Sale completed",
@@ -227,7 +249,18 @@
       "whatsappOrderNumber": "Order {number}",
       "giftTitle": "Gift recorded",
       "giftCount": "{count, plural, one {{count, number, plain} piece} other {{count, number, plain} pieces}}",
-      "giftNextStep": "The stock has been deducted and no money was taken."
+      "giftNextStep": "The stock has been deducted and no money was taken.",
+      "creditBalance": "Still owes {amount}",
+      "exchangeTitle": "Exchange completed",
+      "exchangeOrderNumbers": "From order {original} · new order {number}",
+      "exchangeSettled": {
+        "EVEN": "Nothing to pay",
+        "PAID": "Customer paid the difference",
+        "DEBT": "Added to the customer's debt",
+        "WAIVED": "Difference let go",
+        "REFUNDED": "Give the customer {amount} back",
+        "KEPT": "The shop kept the difference"
+      }
     },
     "whatsapp": {
       "title": "WhatsApp order",
@@ -252,9 +285,10 @@
         "locationHint": "Paste the coordinates from WhatsApp into the latitude box and both fields fill in.",
         "latitude": "Latitude",
         "longitude": "Longitude",
-        "note": "Note (optional)",
+        "note": "Note",
         "notePlaceholder": "Anything else about this order…"
-      }
+      },
+      "creditToggle": "On credit"
     },
     "gift": {
       "title": "Give as a gift",
@@ -287,6 +321,132 @@
       "added": "{name} added to the sale.",
       "emptyPrompt": "Not in the system? Sell it now and complete its details later.",
       "cancel": "Cancel"
+    },
+    "screen": {
+      "cartTitle": "Cart",
+      "clear": "Remove all",
+      "clearConfirmTitle": "Remove every piece from the cart?",
+      "clearConfirmYes": "Remove all",
+      "categoriesTitle": "Categories",
+      "productsTitle": "Products",
+      "productCount": "{count, plural, one {{count, number, plain} product} other {{count, number, plain} products}}",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "editDiscount": "Edit the discount on the sale",
+      "viewCart": "View cart and complete sale",
+      "scan": "Scan barcode",
+      "searchPlaceholder": "Search by name or barcode",
+      "searchPlaceholderShort": "Search products",
+      "add": "Add {name} to the cart",
+      "addToCart": "Add to cart",
+      "cartCount": "{count, plural, zero {The cart is empty} one {{count, number, plain} piece in the cart} other {{count, number, plain} pieces in the cart}}",
+      "clearConfirmConsequence": "Every piece and discount on this sale is removed."
+    },
+    "credit": {
+      "title": "Sell on credit",
+      "subtitle": "The pieces are sold now; the customer pays later, in one go or bit by bit.",
+      "customer": "Customer",
+      "searchLabel": "Find a customer",
+      "searchPlaceholder": "Name or phone",
+      "searching": "Searching…",
+      "noMatches": "No customer found. Add them as a new customer.",
+      "newCustomer": "New customer",
+      "newName": "Name",
+      "newNamePlaceholder": "Customer's name",
+      "newPhone": "Phone",
+      "addCustomer": "Add customer",
+      "back": "Back",
+      "changeCustomer": "Choose another customer",
+      "alreadyOwes": "Already owes {amount}",
+      "customerRequired": "Choose or add the customer who owes this.",
+      "paidNow": "Paid now",
+      "paidNowHint": "Leave empty if nothing is paid today.",
+      "paidNowTooMuch": "More than the sale total.",
+      "remaining": "Left to pay",
+      "keptTitle": "Kept in the shop",
+      "keptHint": "Tick the pieces the customer is not taking today.",
+      "cancel": "Cancel",
+      "confirm": "Sell on credit",
+      "saving": "Saving…"
+    },
+    "exchange": {
+      "open": "Exchange",
+      "title": "Exchange pieces",
+      "findSubtitle": "Find the sale the pieces came from: type its number, scan a piece, or pick it from the recent sales.",
+      "pickSubtitle": "Choose the pieces the customer brought back.",
+      "searchLabel": "Order number, customer or piece barcode",
+      "searchPlaceholder": "Order number, name, phone or barcode",
+      "searchHint": "The counter scanner fills this box while it is open.",
+      "cameraOn": "Scan a piece",
+      "cameraOff": "Close camera",
+      "withPiece": "Sales with piece {code}",
+      "matches": "Matching sales",
+      "recent": "Recent sales",
+      "searchFailed": "Couldn't load the sales. Try again.",
+      "noMatches": "No sale matches that.",
+      "noSales": "No sales yet.",
+      "showMore": "Show more",
+      "orderNumber": "Order #{number}",
+      "notExchangeable": "Can't be exchanged",
+      "itemsMore": "{names} +{count, number, plain}",
+      "itemSeparator": ", ",
+      "whenWho": "{when} · {name}",
+      "otherSale": "Choose another sale",
+      "piecesTitle": "Pieces coming back",
+      "paidEach": "{amount} each · {count, plural, one {{count, number, plain} left} other {{count, number, plain} left}}",
+      "alreadyBack": "Already returned",
+      "decrease": "One fewer {name} coming back",
+      "increase": "One more {name} coming back",
+      "quantity": "How many {name} are coming back",
+      "creditLabel": "{count, plural, =0 {Nothing chosen yet} one {Value of {count, number, plain} piece} other {Value of {count, number, plain} pieces}}",
+      "continue": "Continue — add the new pieces",
+      "pieceTimes": "{name} ×{count, number, plain}",
+      "bannerTitle": "Exchange from {order} · {count, plural, one {{count, number, plain} piece back} other {{count, number, plain} pieces back}}",
+      "editReturns": "Change the returned pieces",
+      "cancel": "Cancel the exchange",
+      "finish": "Complete exchange",
+      "emptyTitle": "Add the new pieces",
+      "emptyHint": "Scan or search for what the customer is taking instead.",
+      "newTotal": "New pieces",
+      "returnedValue": "Returned pieces",
+      "side": {
+        "customer": "Customer pays",
+        "shop": "Give back to customer",
+        "even": "Even exchange"
+      },
+      "noQuickSell": "A typed piece can't go in an exchange. Remove it, or sell it on its own.",
+      "confirmTitle": "Exchange from order #{number}",
+      "evenHint": "The pieces are worth the same, so no money changes hands.",
+      "settlementLabel": "How was the difference settled?",
+      "settlement": {
+        "EVEN": {
+          "label": "Even",
+          "hint": "No money changes hands."
+        },
+        "PAID": {
+          "label": "Customer paid {amount}",
+          "hint": "The difference goes into the drawer now."
+        },
+        "DEBT": {
+          "label": "Customer owes {amount}",
+          "hint": "Recorded as a debt on the customer's account."
+        },
+        "WAIVED": {
+          "label": "Let it go",
+          "hint": "The {amount} is given as a discount on the new pieces."
+        },
+        "REFUNDED": {
+          "label": "Paid back {amount}",
+          "hint": "The difference comes out of the drawer now."
+        },
+        "KEPT": {
+          "label": "Shop keeps {amount}",
+          "hint": "Nothing is paid back; the shop keeps the difference."
+        }
+      },
+      "back": "Back",
+      "saving": "Saving…",
+      "confirm": "Confirm exchange"
     }
   },
   "errors": {
@@ -312,7 +472,25 @@
     "validationInvalidPhone": "Enter a valid phone number.",
     "orderCustomerRequired": "Enter the customer's name and phone number.",
     "orderLocationInvalid": "That location isn't valid. Enter both latitude and longitude.",
-    "rateLimited": "Too many attempts in a short time. Wait a moment and try again."
+    "rateLimited": "Too many attempts in a short time. Wait a moment and try again.",
+    "profileWrongPassword": "The current password is not correct.",
+    "profileSessionNotFound": "That device is already signed out.",
+    "phoneDuplicate": "This phone number is already in use.",
+    "whatsappDuplicate": "This WhatsApp number is already in use.",
+    "orderCreditInvalid": "A credit sale must be a counter sale with a customer chosen.",
+    "orderPaymentExceedsBalance": "That is more than is owed.",
+    "customerNotFound": "This customer was not found.",
+    "customerPhoneTaken": "Another customer already has this phone number.",
+    "passcodeFormat": "The passcode is six digits.",
+    "posDeviceUnknown": "This device does not know you. Sign in with your email and password.",
+    "posPasscodeWrong": "Wrong passcode.",
+    "posPasscodeLocked": "Too many wrong tries. Sign in with your email and password.",
+    "profilePasskeyNotFound": "This passkey is no longer on your account.",
+    "orderNotExchangeable": "This sale can't be exchanged: only a finished, paid sale can.",
+    "orderExchangeQuickSell": "A typed piece can't go in an exchange. Remove it, or sell it on its own.",
+    "orderExchangeSettlementInvalid": "That settlement doesn't fit the difference. Check the totals and try again.",
+    "orderExchangeCustomerRequired": "Choose who owes the difference.",
+    "orderHasExchanges": "This sale has an exchange, so it can't be changed or deleted."
   },
   "pwa": {
     "version": {
@@ -322,10 +500,135 @@
       "copied": "Copied"
     },
     "update": {
-      "title": "A new version is ready",
-      "description": "Tap to get the newest version. It takes a moment, and nothing you have saved is lost.",
-      "action": "Update now",
-      "updating": "Updating…"
+      "updating": "Updating to the newest version…"
     }
+  },
+  "profile": {
+    "title": "My profile",
+    "subtitle": "Your own account: details, password, devices and language.",
+    "header": {
+      "email": "Email",
+      "phone": "Phone",
+      "memberSince": "Member since"
+    },
+    "sections": {
+      "details": {
+        "title": "Personal details",
+        "description": "Your name and numbers, as the rest of the shop sees them."
+      },
+      "devices": {
+        "title": "Signed-in devices",
+        "description": "Where your account is signed in right now."
+      },
+      "password": {
+        "title": "Password",
+        "description": "Changing it signs you out on every other device."
+      },
+      "language": {
+        "title": "Language",
+        "description": "Used on this device now, and whenever you sign in."
+      },
+      "passcode": {
+        "title": "Passcode",
+        "description": "Six digits that reopen the till after it locks."
+      },
+      "passkeys": {
+        "title": "Passkeys",
+        "description": "Sign in with Face ID, a fingerprint or Windows Hello instead of a password."
+      }
+    },
+    "details": {
+      "name": "Full name",
+      "namePlaceholder": "Your full name",
+      "phone": "Phone number",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "Only if it differs from your phone number.",
+      "email": "Email",
+      "emailNote": "You sign in with this address. Only an Admin can change it.",
+      "saved": "Your details were saved."
+    },
+    "password": {
+      "open": "Change password",
+      "title": "Change password",
+      "description": "Enter your current password, then the new one twice.",
+      "current": "Current password",
+      "currentPlaceholder": "Your current password",
+      "new": "New password",
+      "newPlaceholder": "Choose a new password",
+      "newNote": "At least 8 characters.",
+      "confirm": "Repeat the new password",
+      "confirmPlaceholder": "Repeat the new password",
+      "submit": "Change password",
+      "changed": "Password changed. Your other devices were signed out.",
+      "mismatch": "The two passwords do not match."
+    },
+    "language": {
+      "label": "Interface language"
+    },
+    "devices": {
+      "browserOn": "{browser} on {system}",
+      "unknownDevice": "Unknown device",
+      "thisDevice": "This device",
+      "lastActive": "Last active {when}",
+      "signOut": "Sign out",
+      "signOutTitle": "Sign out this device?",
+      "signOutConsequence": "Whoever is using it will have to sign in again.",
+      "signedOut": "The device was signed out.",
+      "signOutOthers": "Sign out all other devices",
+      "signOutOthersTitle": "Sign out all other devices?",
+      "signOutOthersConsequence": "Every device except this one will have to sign in again.",
+      "signedOutOthers": "All other devices were signed out.",
+      "onlyThisDevice": "You are signed in on this device only."
+    },
+    "back": "Back to selling",
+    "passkeys": {
+      "unnamed": "Passkey",
+      "synced": "Synced to your devices",
+      "oneDevice": "On one device",
+      "added": "Added {when}",
+      "remove": "Remove the passkey {name}",
+      "removeTitle": "Remove this passkey?",
+      "removeConsequence": "It will stop signing you in. Your password still works.",
+      "removeConfirm": "Remove",
+      "addedToast": "Passkey added. Next time, sign in with it.",
+      "removedToast": "Passkey removed.",
+      "loadFailed": "Couldn't load your passkeys.",
+      "empty": "No passkeys yet. Add one on the phone or computer you use most.",
+      "add": "Add a passkey",
+      "unsupported": "This browser can't use passkeys."
+    }
+  },
+  "passcode": {
+    "enter": "Passcode",
+    "enterNote": "{length} digits that reopen the till after it locks.",
+    "confirm": "Type it again",
+    "confirmNote": "Type the same digits once more.",
+    "mismatch": "The two did not match. Start again.",
+    "saved": "Passcode saved.",
+    "saving": "Saving",
+    "setupTitle": "Choose a passcode",
+    "setupDescription": "The till locks when it is left unused. You reopen it with your passcode instead of your email and password.",
+    "signOut": "Sign out",
+    "change": "Change passcode",
+    "changeTitle": "Change passcode",
+    "changeDescription": "Type the new passcode twice."
+  },
+  "lock": {
+    "title": "Who is selling?",
+    "description": "Tap your name, then type your passcode.",
+    "passcode": "Passcode",
+    "unlocking": "Unlocking",
+    "changePerson": "Someone else",
+    "usePassword": "Sign in with email and password",
+    "lockedOut": "Too many wrong tries. Sign in with your email and password to reopen the till.",
+    "loadFailed": "Could not load the people on this device.",
+    "retry": "Try again"
+  },
+  "desktop": {
+    "minimize": "Minimise window",
+    "close": "Close the app",
+    "closeConfirmTitle": "Close the app?",
+    "closeConfirmConsequence": "Any pieces in the cart now are dropped. You stay signed in on this device.",
+    "closeConfirmYes": "Close"
   }
 }

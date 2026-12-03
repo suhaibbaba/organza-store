@@ -2,55 +2,64 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { Button, Spinner, Typography } from "@store/ui";
 import { useRouter } from "@/i18n/navigation";
 import { useSession } from "@/components/providers/session-provider";
 import { usePermissionMatrix } from "@/components/providers/permissions-provider";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { LockScreen } from "@/components/auth/lock-screen";
+import { PasscodeSetupScreen } from "@/components/auth/passcode-setup-screen";
+import { AutoLock } from "@/components/auth/auto-lock";
+import { LOGIN_HREF } from "@/constants/auth";
 
-// proxy.ts already redirects unauthenticated requests optimistically (based
-// on the cookie mirror); this verifies the token against the backend and
-// covers client-side navigations proxy doesn't re-run for.
+// Verifies the session against the backend; proxy.ts only redirects optimistically from the cookie mirror.
 export function AuthGuard({ children }: { children: ReactNode }) {
-  const { user, isLoading: isSessionLoading, isError, refresh } = useSession();
-  // ...and the shop's own permission rules, which arrive a moment after the
-  // session does (spec.md "Editable role permissions"). Held here so the sell
-  // screen never draws once with the shipped defaults and then rearranges
-  // itself — on a till that is a mis-tap waiting to happen.
+  const { user, isLoading: isSessionLoading, isError, refresh, hasDevice, needsPasscode } = useSession();
+  // Held until the shop's own permission rules arrive, so the sell screen never redraws from shipped defaults.
   const { isLoading: arePermissionsLoading } = usePermissionMatrix();
-  const isLoading = isSessionLoading || arePermissionsLoading;
+  const isLoading = isSessionLoading || (Boolean(user) && arePermissionsLoading);
   const router = useRouter();
   const t = useTranslations("common");
   const tOffline = useTranslations("offline");
 
   useEffect(() => {
-    // Only bounce to /login once we actually know there is no session.
-    // "Couldn't reach the server" is not "signed out": the cookie proxy.ts
-    // reads is still there, so it would send us straight back here and we'd
-    // spin forever instead of telling anyone what went wrong.
-    if (!isLoading && !isError && !user) {
-      router.replace("/login");
+    // "Couldn't reach the server" is not "signed out": bouncing to /login would loop straight back here.
+    if (!isLoading && !isError && !user && !hasDevice) {
+      router.replace(LOGIN_HREF);
     }
-  }, [isLoading, isError, user, router]);
+  }, [isLoading, isError, user, hasDevice, router]);
 
   if (isError) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">
-        <p className="text-lg font-semibold">{tOffline("title")}</p>
-        <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">{tOffline("message")}</p>
+        <Typography variant="h2">{tOffline("title")}</Typography>
+        <Typography variant="body" tone="muted" className="max-w-sm">
+          {tOffline("message")}
+        </Typography>
         <Button onClick={() => void refresh()}>{t("retry")}</Button>
       </div>
     );
   }
 
+  if (!isLoading && !user && hasDevice) {
+    return <LockScreen />;
+  }
+
   if (isLoading || !user) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
-        <Spinner className="size-8 text-muted-foreground" />
-        <span className="sr-only">{t("loading")}</span>
+        <Spinner label={t("loading")} className="size-8" />
       </div>
     );
   }
 
-  return <>{children}</>;
+  if (needsPasscode) {
+    return <PasscodeSetupScreen />;
+  }
+
+  return (
+    <>
+      <AutoLock />
+      {children}
+    </>
+  );
 }

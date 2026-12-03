@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Send } from "lucide-react";
-import type { CustomerSuggestion } from "@organza/shared/types/order";
+import type { CustomerSuggestion } from "@store/shared/types/order";
 import { useMoneyFormatter } from "@/hooks/use-money-formatter";
+import { useCurrencySymbol } from "@/hooks/use-currency-symbol";
 import { useTranslateError } from "@/hooks/use-translate-error";
 import { suggestionToFormValues } from "@/lib/customer";
 import {
@@ -14,45 +16,51 @@ import {
   toCustomerDraft,
   type OrderCustomerFormValues,
 } from "@/lib/validation/customer";
-import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
+import { Alert, Button, Checkbox, FormField, Typography } from "@store/ui";
+import { fieldTestSelector, testSelectorFor } from "@store/shared/lib/testSelector";
+import { localize } from "@/lib/i18n-content";
+import type { CartLine } from "@/types/cart";
+import { NumericInput } from "@/components/fields/numeric-input";
+import { BottomSheet } from "@/components/sell/bottom-sheet";
 import { CustomerForm } from "@/components/sell/customer-form";
-import type { OrderCustomerDraft } from "@/types/customer";
+import type { CreditCheckout, OrderCustomerDraft } from "@/types/customer";
 
 interface WhatsappOrderSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  lines: readonly CartLine[];
   total: string;
   isSubmitting: boolean;
-  // A backend error code from the failed save, or null. Rendered here rather
-  // than behind the sheet, where the cashier would never see it.
+  // A backend error code from the failed save, shown inside the sheet that covers the screen.
   errorCode: string | null;
-  onSubmit: (customer: OrderCustomerDraft) => void;
+  // Chosen on the cart before this opens: owed by this customer, or given away.
+  onCredit: boolean;
+  gift: boolean;
+  onSubmit: (customer: OrderCustomerDraft, credit?: CreditCheckout) => void;
 }
 
-// Turning the open cart into a WhatsApp order: the same items, sent to
-// someone instead of handed over. The order is filed under the WHATSAPP
-// channel and opens NEW with no stock taken off the shelf — it commits when
-// someone starts preparing it (spec.md "Stock deduction") — and its money is
-// collected from the delivery company later.
-//
-// A sheet rather than a separate page so the cart is never left behind: the
-// cashier can close it, add the item they forgot, and reopen it with what
-// they had already typed still in place.
+// The open cart as a WHATSAPP order: opens NEW with no stock taken until it is prepared (spec.md "Stock deduction"); a sheet so the cart is never left behind.
 export function WhatsappOrderSheet({
   open,
   onOpenChange,
+  lines,
   total,
   isSubmitting,
   errorCode,
+  onCredit,
+  gift,
   onSubmit,
 }: WhatsappOrderSheetProps) {
   const t = useTranslations("sell.whatsapp");
-  const tCommon = useTranslations("common");
+  const tCredit = useTranslations("sell.credit");
+  const [paidNow, setPaidNow] = useState("");
+  const [keptKeys, setKeptKeys] = useState<string[]>([]);
+  const locale = useLocale();
+  const paid = Number(paidNow || 0);
+  const tooMuch = onCredit && paid > Number(total);
   const translateError = useTranslateError();
   const formatMoney = useMoneyFormatter();
+  const currency = useCurrencySymbol();
 
   const {
     register,
@@ -67,56 +75,142 @@ export function WhatsappOrderSheet({
     defaultValues: DEFAULT_ORDER_CUSTOMER_VALUES,
   });
 
-  // Closing the sheet deliberately keeps what was typed — the cashier is
-  // usually stepping back to fix the cart and will reopen it. A saved order
-  // takes the whole selling screen away (see SellScreen), unmounting this
-  // with it, so the next order starts from empty fields without anything
-  // having to remember to clear them.
+  // Closing keeps what was typed (the cashier is fixing the cart); a saved order unmounts this with the selling screen.
 
   function applySuggestion(suggestion: CustomerSuggestion) {
     reset(suggestionToFormValues(suggestion, getValues()), { keepDefaultValues: true });
   }
 
+  // On credit the order's customer is the one who owes it; a kept piece waits in the shop instead of going out.
   function submit(values: OrderCustomerFormValues) {
-    onSubmit(toCustomerDraft(values));
+    if (tooMuch) {
+      return;
+    }
+    onSubmit(
+      toCustomerDraft(values),
+      onCredit ? { paidNow, keptKeys: keptKeys.filter((key) => lines.some((line) => line.key === key)) } : undefined,
+    );
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent name="whatsapp-order" side="bottom" closeLabel={tCommon("close")} className="max-h-[92dvh]">
-        <SheetHeader className="pb-0">
-          <SheetTitle>{t("title")}</SheetTitle>
-          <SheetDescription>{t("subtitle")}</SheetDescription>
-        </SheetHeader>
+    <BottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      name="whatsapp-order"
+      title={t("title")}
+      description={t("subtitle")}
+      className="max-h-[92dvh]"
+      headerClassName="pb-0"
+    >
+      <form onSubmit={handleSubmit(submit)} noValidate className="flex min-h-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+          <CustomerForm
+            register={register}
+            control={control}
+            setValue={setValue}
+            errors={errors}
+            onPickSuggestion={applySuggestion}
+          />
+          {onCredit && (
+            <section
+              className="mt-5 flex flex-col gap-3 rounded-panel border border-line p-4"
+              data-test-selector="pos-whatsapp-credit"
+            >
+              <Typography as="h3" variant="body" weight="medium">
+                {t("creditToggle")}
+              </Typography>
+              <FormField
+                label="sell.credit.paidNow"
+                htmlFor="pos-whatsapp-paid-now"
+                optional
+                note="sell.credit.paidNowHint"
+                error={tooMuch ? { type: "max" } : undefined}
+                errorKey="sell.credit.paidNowTooMuch"
+              >
+                <NumericInput
+                  id="pos-whatsapp-paid-now"
+                  data-testid={fieldTestSelector("pos-whatsapp-paid-now")}
+                  allowDecimal
+                  dir="ltr"
+                  suffix={currency || undefined}
+                  className=" tabular-nums"
+                  placeholder="0"
+                  value={paidNow}
+                  onChange={(event) => setPaidNow(event.target.value)}
+                />
+              </FormField>
+              <div className="flex items-center justify-between gap-3 rounded-panel bg-sunken px-4 py-3">
+                <Typography as="span" variant="body" tone="muted">
+                  {tCredit("remaining")}
+                </Typography>
+                <Typography
+                  as="span"
+                  variant="h2"
+                  weight="bold"
+                  tone="error"
+                  className="tabular-nums"
+                  data-test-selector="pos-whatsapp-credit-remaining"
+                >
+                  {formatMoney(Math.max(0, Number(total) - paid))}
+                </Typography>
+              </div>
+              <Typography as="h4" variant="small" weight="medium" className="mt-2">
+                {tCredit("keptTitle")}
+              </Typography>
+              <Typography variant="caption" tone="muted">
+                {tCredit("keptHint")}
+              </Typography>
+              <ul className="flex flex-col divide-y divide-line rounded-panel border border-line">
+                {lines.map((line) => {
+                  const variant = line.variantName ? ` · ${localize(line.variantName, locale)}` : "";
+                  return (
+                    <li key={line.key} className="px-4 py-3">
+                      <Checkbox
+                        id={`pos-whatsapp-kept-${line.key}`}
+                        data-testid={testSelectorFor("pos-whatsapp-kept", line.key)}
+                        label={`${localize(line.name, locale)}${variant}${line.quantity > 1 ? ` ×${line.quantity}` : ""}`}
+                        checked={keptKeys.includes(line.key)}
+                        onCheckedChange={(checked) =>
+                          setKeptKeys((current) =>
+                            checked ? [...current, line.key] : current.filter((key) => key !== line.key),
+                          )
+                        }
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </div>
 
-        <form onSubmit={handleSubmit(submit)} noValidate className="flex min-h-0 flex-1 flex-col">
-          {/* The fields scroll; the total and the one button that saves the
-              order stay pinned under the thumb. */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
-            <CustomerForm
-              register={register}
-              control={control}
-              setValue={setValue}
-              errors={errors}
-              onPickSuggestion={applySuggestion}
-            />
+        <div className="flex flex-col gap-3 border-t border-line px-5 pt-4">
+          {errorCode && (
+            <Alert tone="danger" data-testid="alert-destructive">
+              {translateError(errorCode)}
+            </Alert>
+          )}
+
+          <div className="flex items-center justify-between">
+            <Typography as="span" variant="h3" weight="bold">
+              {t("total")}
+            </Typography>
+            <Typography as="span" variant="h3" weight="bold" className="tabular-nums">
+              {formatMoney(gift ? 0 : total)}
+            </Typography>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-border px-5 pt-4">
-            {errorCode && <Alert variant="destructive">{translateError(errorCode)}</Alert>}
-
-            <div className="flex items-center justify-between text-lg font-bold">
-              <span>{t("total")}</span>
-              <span className="tabular-nums">{formatMoney(total)}</span>
-            </div>
-
-            <Button type="submit" data-test-selector="pos-whatsapp-order-submit" disabled={isSubmitting} className="h-14 w-full text-base">
-              {isSubmitting ? <Spinner /> : <Send aria-hidden="true" />}
-              {isSubmitting ? t("saving") : t("save")}
-            </Button>
-          </div>
-        </form>
-      </SheetContent>
-    </Sheet>
+          <Button
+            type="submit"
+            data-testid="pos-whatsapp-order-submit"
+            isLoading={isSubmitting}
+            icon={<Send aria-hidden="true" />}
+            className={"w-full"}
+          >
+            {isSubmitting ? t("saving") : t("save")}
+          </Button>
+        </div>
+      </form>
+    </BottomSheet>
   );
 }

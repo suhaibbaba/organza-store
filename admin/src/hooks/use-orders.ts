@@ -1,19 +1,27 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import type { OrderStatus } from "@organza/shared/types/order";
-import type { CreateOrderInput, ReturnOrderInput } from "@organza/shared/schemas/order";
+import type { OrderStatus } from "@store/shared/types/order";
+import type {
+  CreateOrderInput,
+  ExchangeOrderInput,
+  ReturnOrderInput,
+  ReturnOrderItemInput,
+} from "@store/shared/schemas/order";
 import {
   ORDER_COLLECTION_SUMMARY_QUERY_KEY,
   ORDER_DETAIL_QUERY_KEY,
-  ORDER_LIST_PAGE_SIZE,
+  ORDER_EXCHANGE_PREVIEW_QUERY_KEY,
   ORDER_LIST_QUERY_KEY,
 } from "@/constants/orders";
 import {
   collectOrders,
   createOrder,
   deleteOrder,
+  exchangeOrder,
   fetchCollectionSummary,
   fetchOrder,
   fetchOrders,
+  previewExchange,
+  resolveMapLink,
   returnOrder,
   updateOrderStatus,
 } from "@/lib/api/orders";
@@ -23,9 +31,7 @@ import type { OrderListFilters } from "@/types/order";
 export function useOrdersQuery(filters: OrderListFilters) {
   return useQuery({
     queryKey: [ORDER_LIST_QUERY_KEY, filters],
-    queryFn: () => fetchOrders(filters, ORDER_LIST_PAGE_SIZE),
-    // Keeps the current page's cards on screen while the next page/filter
-    // loads, instead of flashing back to a loading state.
+    queryFn: () => fetchOrders(filters),
     placeholderData: keepPreviousData,
   });
 }
@@ -38,9 +44,7 @@ export function useOrderQuery(id: string) {
   });
 }
 
-// What the delivery company still owes. Read on the outstanding-money screen
-// and refreshed by every order mutation, since creating, cancelling,
-// returning or collecting a sale all change it.
+// Refreshed by every order mutation: creating, cancelling, returning and collecting all change it.
 export function useCollectionSummaryQuery() {
   return useQuery({
     queryKey: ORDER_COLLECTION_SUMMARY_QUERY_KEY,
@@ -48,9 +52,6 @@ export function useCollectionSummaryQuery() {
   });
 }
 
-// One order write shows up on the order screens, the catalogue (stock moves
-// with it) and the sales figures — the whole map lives in
-// hooks/use-cache-invalidation.ts.
 function useInvalidateOrders() {
   const { ordersChanged } = useCacheInvalidation();
   return ordersChanged;
@@ -64,9 +65,11 @@ export function useCreateOrderMutation() {
   });
 }
 
-// Advancing an order along the delivery flow. Employees may do this (spec.md:
-// "create + mark delivered"); cancelling goes through the same endpoint but
-// needs `order.cancel`, which the backend checks separately.
+export function useResolveMapLinkMutation() {
+  return useMutation({ mutationFn: (url: string) => resolveMapLink({ url }) });
+}
+
+// Cancelling goes through the same endpoint but needs order.cancel, checked by the backend.
 export function useUpdateOrderStatusMutation(id: string) {
   const invalidate = useInvalidateOrders();
   return useMutation({
@@ -83,9 +86,25 @@ export function useReturnOrderMutation(id: string) {
   });
 }
 
-// Settling up with the delivery company, for one order or a batch of them.
-// Admin/Manager only — the backend enforces it (order.markCollected); the UI
-// only decides whether the button exists.
+// The server's figure for what the chosen pieces carry over; nothing chosen asks nothing.
+export function useExchangePreviewQuery(id: string, returnItems: ReturnOrderItemInput[]) {
+  return useQuery({
+    queryKey: [ORDER_EXCHANGE_PREVIEW_QUERY_KEY, id, returnItems],
+    queryFn: () => previewExchange(id, { returnItems }),
+    enabled: returnItems.length > 0,
+    placeholderData: keepPreviousData,
+  });
+}
+
+// Both orders change: the original takes its pieces back, the new one is created.
+export function useExchangeOrderMutation(id: string) {
+  const invalidate = useInvalidateOrders();
+  return useMutation({
+    mutationFn: (input: ExchangeOrderInput) => exchangeOrder(id, input),
+    onSuccess: (order) => invalidate([id, order.id]),
+  });
+}
+
 export function useCollectOrdersMutation() {
   const invalidate = useInvalidateOrders();
   return useMutation({

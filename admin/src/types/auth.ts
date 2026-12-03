@@ -1,5 +1,6 @@
-import type { Role } from "@organza/shared/types/role";
-import type { PasswordTokenPurpose } from "@organza/shared/constants/passwordSetup";
+import type { Role } from "@store/shared/types/role";
+import type { SupportedLanguage } from "@store/shared/types/language";
+import type { PasswordTokenPurpose } from "@store/shared/constants/passwordSetup";
 
 export interface SessionUser {
   id: string;
@@ -7,6 +8,8 @@ export interface SessionUser {
   name: string;
   role: Role;
   isActive: boolean;
+  // The language chosen on the profile, applied when this person signs in.
+  locale?: SupportedLanguage | null;
 }
 
 export interface Session {
@@ -29,4 +32,20 @@ export interface PasswordResetInvite {
   /** The link that was emailed — shown so it can be passed on by hand when the mailbox is unreachable. */
   url: string;
   expiresAt: string;
+}
+
+// Why a passkey sign-in or registration did not finish; "cancelled" is the person closing the prompt and is never shown.
+export type PasskeyFailure =
+  | "cancelled"
+  | "alreadyAdded"
+  | "signInAgain"
+  | "notOnAccount"
+  | "deactivated"
+  | "rateLimited"
+  | "failed";
+
+export interface PasskeySignInHandlers {
+  onSignedIn: (user: SessionUser) => void;
+  // A full message key, or null to clear the message as a new attempt starts.
+  onMessage: (messageKey: string | null) => void;
 }

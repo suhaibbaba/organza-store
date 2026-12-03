@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "أورجانزا",
+    "name": "إدارة المتجر",
     "tagline": "شاشة البيع",
     "sandbox": "تجريبي"
   },
@@ -24,13 +24,16 @@
       "ADMIN": "مسؤول",
       "MANAGER": "مدير",
       "EMPLOYEE": "موظف"
-    }
+    },
+    "profile": "ملفي الشخصي",
+    "cancel": "إلغاء",
+    "switchUser": "تبديل المستخدم"
   },
   "stock": {
-    "out": "غير متوفر",
-    "low": "كمية قليلة",
+    "out": "نافد",
+    "low": "مخزون منخفض",
     "in": "متوفر",
-    "lowCount": "كمية قليلة · {count, plural, one {قطعة واحدة} two {قطعتان} few {{count, number, plain} قطع} many {{count, number, plain} قطعة} other {{count, number, plain} قطعة}}",
+    "lowCount": "مخزون منخفض · {count, plural, one {قطعة واحدة} two {قطعتان} few {{count, number, plain} قطع} many {{count, number, plain} قطعة} other {{count, number, plain} قطعة}}",
     "inCount": "متوفر · {count, plural, one {قطعة واحدة} two {قطعتان} few {{count, number, plain} قطع} many {{count, number, plain} قطعة} other {{count, number, plain} قطعة}}"
   },
   "offline": {
@@ -53,14 +56,16 @@
       "title": "تسجيل الدخول",
       "subtitle": "أدخل بريدك الإلكتروني وكلمة المرور للمتابعة.",
       "emailLabel": "البريد الإلكتروني",
-      "emailPlaceholder": "you@organza.test",
+      "emailPlaceholder": "you@store.test",
       "passwordLabel": "كلمة المرور",
       "passwordPlaceholder": "أدخل كلمة المرور",
       "submit": "تسجيل الدخول",
       "submitting": "جارٍ تسجيل الدخول…",
       "error": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
       "tooManyAttempts": "محاولات كثيرة خلال وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.",
-      "accountDeactivated": "هذا الحساب مُعطَّل. اطلب من المدير إعادة تفعيله."
+      "accountDeactivated": "هذا الحساب مُعطَّل. اطلب من المدير إعادة تفعيله.",
+      "usePasscode": "الدخول برمز الدخول",
+      "passkey": "الدخول بمفتاح المرور"
     },
     "forgotPassword": {
       "link": "نسيت كلمة المرور؟",
@@ -73,6 +78,12 @@
       "sentTitle": "تحقق من بريدك",
       "sentBody": "إذا كان هذا البريد الإلكتروني مسجّلاً لدينا، فسيصلك رابط لاختيار كلمة مرور جديدة خلال دقائق. تفقّد مجلد الرسائل غير المرغوب فيها أيضاً.",
       "back": "العودة إلى تسجيل الدخول"
+    },
+    "passkey": {
+      "alreadyAdded": "هذا الجهاز لديه مفتاح مرور لحسابك بالفعل.",
+      "signInAgain": "لحمايتك، سجّل الخروج ثم ادخل بكلمة المرور من جديد، وبعدها أضف مفتاح المرور.",
+      "notOnAccount": "أُزيل مفتاح المرور هذا من حسابك. ادخل بكلمة المرور.",
+      "failed": "لم ينجح مفتاح المرور. حاول مرة أخرى أو ادخل بكلمة المرور."
     }
   },
   "sell": {
@@ -157,7 +168,9 @@
       "add": "إضافة إلى السلة",
       "addNamed": "إضافة {name}",
       "addCount": "إضافة {count, plural, one {قطعة واحدة} two {قطعتين} few {{count, number, plain} قطع} many {{count, number, plain} قطعة} other {{count, number, plain} قطعة}} إلى السلة",
-      "selectedCount": "{count, plural, one {تم اختيار قطعة واحدة} two {تم اختيار قطعتين} few {تم اختيار {count, number, plain} قطع} many {تم اختيار {count, number, plain} قطعة} other {تم اختيار {count, number, plain} قطعة}}"
+      "selectedCount": "{count, plural, one {تم اختيار قطعة واحدة} two {تم اختيار قطعتين} few {تم اختيار {count, number, plain} قطع} many {تم اختيار {count, number, plain} قطعة} other {تم اختيار {count, number, plain} قطعة}}",
+      "numberedPhotoAlt": "صورة التشكيلة مع أرقامها",
+      "numberedPoint": "الرقم {number}"
     },
     "cart": {
       "title": "البيع الحالي",
@@ -168,15 +181,14 @@
       "increase": "زيادة الكمية — {name}",
       "decrease": "إنقاص الكمية — {name}",
       "remove": "حذف {name} من السلة",
-      "removeConfirmTitle": "حذف هذه القطعة من البيع؟",
-      "removeConfirmYes": "حذف",
-      "removeConfirmKeep": "إبقاء",
       "addDiscount": "خصم",
       "discountFor": "خصم على {name}",
       "stockCap": "{count, plural, zero {لا يوجد مخزون} one {هذه آخر قطعة متوفرة} two {هذه آخر قطعتين متوفرتين} other {هذا كل المتوفر: {count, number, plain} قطعة}}",
       "discountApplied": "خصم {value} · ‎−{amount}",
       "discountValue": "خصم {value}",
-      "quickSold": "بيع سريع"
+      "quickSold": "بيع سريع",
+      "removed": "أُزيلت {name} من السلة",
+      "undo": "تراجع"
     },
     "discount": {
       "title": "إضافة خصم",
@@ -213,9 +225,19 @@
       "editOrderDiscount": "تعديل خصم الفاتورة",
       "submit": "إتمام البيع",
       "submitting": "جارٍ الحفظ…",
-      "whatsappOrder": "طلب واتساب",
       "orderDiscountApplied": "خصم الفاتورة ({value})",
-      "giftOrder": "إعطاء كهدية"
+      "channelLabel": "طريقة البيع",
+      "channelStore": "في المحل",
+      "channelWhatsapp": "واتساب",
+      "paymentLabel": "الدفع",
+      "paymentPaid": "مدفوع",
+      "paymentCredit": "بالدين",
+      "giftLabel": "هدية بلا مقابل",
+      "finishSale": "إتمام البيع · {total}",
+      "finishCredit": "متابعة البيع بالدين",
+      "finishWhatsapp": "متابعة طلب واتساب",
+      "finishGift": "متابعة الهدية",
+      "giftTotal": "هدية — لا يُدفع شيء"
     },
     "success": {
       "title": "تم البيع بنجاح",
@@ -227,7 +249,18 @@
       "whatsappOrderNumber": "طلب رقم {number}",
       "giftTitle": "تم تسجيل الهدية",
       "giftCount": "{count, plural, one {قطعة واحدة} two {قطعتان} few {{count, number, plain} قطع} many {{count, number, plain} قطعة} other {{count, number, plain} قطعة}}",
-      "giftNextStep": "خرجت القطع من المخزون ولم يتم تحصيل أي مبلغ."
+      "giftNextStep": "خرجت القطع من المخزون ولم يتم تحصيل أي مبلغ.",
+      "creditBalance": "الباقي عليه {amount}",
+      "exchangeTitle": "تم الاستبدال",
+      "exchangeOrderNumbers": "من طلب {original} · طلب جديد {number}",
+      "exchangeSettled": {
+        "EVEN": "ما في شي للدفع",
+        "PAID": "الزبون دفع الفرق",
+        "DEBT": "انضاف على دين الزبون",
+        "WAIVED": "تمت المسامحة بالفرق",
+        "REFUNDED": "رجّع للزبون {amount}",
+        "KEPT": "المحل احتفظ بالفرق"
+      }
     },
     "whatsapp": {
       "title": "طلب واتساب",
@@ -252,9 +285,10 @@
         "locationHint": "الصق الإحداثيات من الواتساب في خانة خط العرض وسيتم تعبئة الخانتين.",
         "latitude": "خط العرض",
         "longitude": "خط الطول",
-        "note": "ملاحظة (اختياري)",
+        "note": "ملاحظة",
         "notePlaceholder": "أي تفاصيل إضافية عن الطلب…"
-      }
+      },
+      "creditToggle": "بالدين"
     },
     "gift": {
       "title": "إعطاء كهدية",
@@ -287,6 +321,132 @@
       "added": "تمت إضافة {name} إلى البيع.",
       "emptyPrompt": "القطعة ليست في النظام؟ بِعها الآن وأكمل تفاصيلها لاحقًا.",
       "cancel": "إلغاء"
+    },
+    "screen": {
+      "cartTitle": "السلة",
+      "clear": "حذف الكل",
+      "clearConfirmTitle": "حذف كل القطع من السلة؟",
+      "clearConfirmYes": "حذف الكل",
+      "categoriesTitle": "التصنيفات",
+      "productsTitle": "المنتجات",
+      "productCount": "{count, number, plain} منتج",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "editDiscount": "تعديل الخصم على الفاتورة",
+      "viewCart": "عرض السلة وإتمام البيع",
+      "scan": "مسح باركود",
+      "searchPlaceholder": "ابحث بالاسم أو الباركود",
+      "searchPlaceholderShort": "ابحث عن منتج",
+      "add": "إضافة {name} إلى السلة",
+      "addToCart": "أضف للسلة",
+      "cartCount": "{count, plural, zero {السلة فارغة} one {قطعة واحدة في السلة} two {قطعتان في السلة} few {{count, number, plain} قطع في السلة} many {{count, number, plain} قطعة في السلة} other {{count, number, plain} قطعة في السلة}}",
+      "clearConfirmConsequence": "تُحذف كل القطع والخصومات من هذا البيع."
+    },
+    "credit": {
+      "title": "بيع بالدين",
+      "subtitle": "تُباع القطع الآن، ويدفع الزبون لاحقًا مرة واحدة أو على دفعات.",
+      "customer": "الزبون",
+      "searchLabel": "ابحث عن الزبون",
+      "searchPlaceholder": "الاسم أو رقم الهاتف",
+      "searching": "جارٍ البحث…",
+      "noMatches": "لم يُعثر على زبون. أضفه زبونًا جديدًا.",
+      "newCustomer": "زبون جديد",
+      "newName": "الاسم",
+      "newNamePlaceholder": "اسم الزبون",
+      "newPhone": "الهاتف",
+      "addCustomer": "إضافة الزبون",
+      "back": "رجوع",
+      "changeCustomer": "اختيار زبون آخر",
+      "alreadyOwes": "عليه من قبل {amount}",
+      "customerRequired": "اختر أو أضف الزبون الذي عليه الدين.",
+      "paidNow": "المدفوع الآن",
+      "paidNowHint": "اتركه فارغًا إن لم يُدفع شيء اليوم.",
+      "paidNowTooMuch": "أكثر من مجموع البيع.",
+      "remaining": "الباقي عليه",
+      "keptTitle": "محفوظ في المحل",
+      "keptHint": "علّم القطع التي لن يأخذها الزبون اليوم.",
+      "cancel": "إلغاء",
+      "confirm": "بيع بالدين",
+      "saving": "جارٍ الحفظ…"
+    },
+    "exchange": {
+      "open": "استبدال",
+      "title": "استبدال قطع",
+      "findSubtitle": "لاقي البيعة اللي إجت منها القطع: اكتب رقمها، امسح قطعة، أو اختارها من آخر البيعات.",
+      "pickSubtitle": "اختار القطع اللي رجّعها الزبون.",
+      "searchLabel": "رقم الطلب أو الزبون أو باركود القطعة",
+      "searchPlaceholder": "رقم الطلب، الاسم، الهاتف أو الباركود",
+      "searchHint": "ماسح الباركود بيكتب بهالمربع طول ما هو مفتوح.",
+      "cameraOn": "امسح قطعة",
+      "cameraOff": "سكّر الكاميرا",
+      "withPiece": "بيعات فيها القطعة {code}",
+      "matches": "بيعات مطابقة",
+      "recent": "آخر البيعات",
+      "searchFailed": "ما قدرنا نجيب البيعات. جرّب كمان مرة.",
+      "noMatches": "ما في بيعة مطابقة.",
+      "noSales": "ما في بيعات لسا.",
+      "showMore": "عرض المزيد",
+      "orderNumber": "طلب #{number}",
+      "notExchangeable": "ما بنفع تستبدل",
+      "itemsMore": "{names} +{count, number, plain}",
+      "itemSeparator": "، ",
+      "whenWho": "{when} · {name}",
+      "otherSale": "اختار بيعة ثانية",
+      "piecesTitle": "القطع المرجعة",
+      "paidEach": "{amount} للقطعة · {count, plural, one {باقي {count, number, plain}} other {باقي {count, number, plain}}}",
+      "alreadyBack": "مرجعة من قبل",
+      "decrease": "قطعة أقل من {name}",
+      "increase": "قطعة زيادة من {name}",
+      "quantity": "كم قطعة من {name} راجعة",
+      "creditLabel": "{count, plural, =0 {لسا ما اخترت شي} one {قيمة قطعة واحدة} other {قيمة {count, number, plain} قطع}}",
+      "continue": "متابعة — ضيف القطع الجديدة",
+      "pieceTimes": "{name} ×{count, number, plain}",
+      "bannerTitle": "استبدال من {order} · {count, plural, one {قطعة مرجعة} other {{count, number, plain} قطع مرجعة}}",
+      "editReturns": "غيّر القطع المرجعة",
+      "cancel": "إلغاء الاستبدال",
+      "finish": "إتمام الاستبدال",
+      "emptyTitle": "ضيف القطع الجديدة",
+      "emptyHint": "امسح أو ابحث عن القطع اللي بدو ياخدها الزبون بدالها.",
+      "newTotal": "القطع الجديدة",
+      "returnedValue": "القطع المرجعة",
+      "side": {
+        "customer": "على الزبون",
+        "shop": "للزبون",
+        "even": "استبدال متساوي"
+      },
+      "noQuickSell": "القطعة المكتوبة يدويًا ما بتدخل بالاستبدال. شيلها أو بيعها لحالها.",
+      "confirmTitle": "استبدال من طلب #{number}",
+      "evenHint": "القطع بنفس القيمة، فما في مصاري بتتحرك.",
+      "settlementLabel": "كيف انحسب الفرق؟",
+      "settlement": {
+        "EVEN": {
+          "label": "متساوي",
+          "hint": "ما في مصاري بتتحرك."
+        },
+        "PAID": {
+          "label": "الزبون دفع {amount}",
+          "hint": "الفرق بيدخل الدرج هلأ."
+        },
+        "DEBT": {
+          "label": "دين على الزبون {amount}",
+          "hint": "بيتسجل دين على حساب الزبون."
+        },
+        "WAIVED": {
+          "label": "مسامحة بالفرق",
+          "hint": "الـ {amount} بتنحسب خصم على القطع الجديدة."
+        },
+        "REFUNDED": {
+          "label": "رجّعنا {amount}",
+          "hint": "الفرق بيطلع من الدرج هلأ."
+        },
+        "KEPT": {
+          "label": "المحل احتفظ بـ {amount}",
+          "hint": "ما في إرجاع، والفرق بيضل للمحل."
+        }
+      },
+      "back": "رجوع",
+      "saving": "عم نحفظ…",
+      "confirm": "تأكيد الاستبدال"
     }
   },
   "errors": {
@@ -312,7 +472,25 @@
     "validationInvalidPhone": "أدخل رقم هاتف صحيحًا.",
     "orderCustomerRequired": "أدخل اسم الزبون ورقم هاتفه.",
     "orderLocationInvalid": "الموقع غير صحيح. أدخل خط العرض وخط الطول معًا.",
-    "rateLimited": "حاولت عدة مرات خلال وقت قصير. انتظر قليلاً ثم أعد المحاولة."
+    "rateLimited": "حاولت عدة مرات خلال وقت قصير. انتظر قليلاً ثم أعد المحاولة.",
+    "profileWrongPassword": "كلمة المرور الحالية غير صحيحة.",
+    "profileSessionNotFound": "تم تسجيل خروج هذا الجهاز من قبل.",
+    "phoneDuplicate": "رقم الهاتف هذا مستخدم مسبقًا.",
+    "whatsappDuplicate": "رقم الواتساب هذا مستخدم مسبقًا.",
+    "orderCreditInvalid": "البيع بالدين يكون من المحل فقط، مع اختيار الزبون.",
+    "orderPaymentExceedsBalance": "المبلغ أكبر من الباقي.",
+    "customerNotFound": "لم يُعثر على هذا الزبون.",
+    "customerPhoneTaken": "رقم الهاتف هذا مسجّل لزبون آخر.",
+    "passcodeFormat": "رمز الدخول ستة أرقام.",
+    "posDeviceUnknown": "هذا الجهاز لا يعرفك. ادخل بالبريد وكلمة المرور.",
+    "posPasscodeWrong": "رمز الدخول غير صحيح.",
+    "posPasscodeLocked": "محاولات خاطئة كثيرة. ادخل بالبريد وكلمة المرور.",
+    "profilePasskeyNotFound": "لم يعد مفتاح المرور هذا على حسابك.",
+    "orderNotExchangeable": "هالبيعة ما بنفع تستبدل: بس البيعة المنتهية والمدفوعة.",
+    "orderExchangeQuickSell": "القطعة المكتوبة يدويًا ما بتدخل بالاستبدال. شيلها أو بيعها لحالها.",
+    "orderExchangeSettlementInvalid": "طريقة حساب الفرق ما بتناسب الفرق. راجع المجاميع وجرّب كمان مرة.",
+    "orderExchangeCustomerRequired": "اختار مين عليه الفرق.",
+    "orderHasExchanges": "على هالبيعة استبدال، فما بنفع تتعدل أو تنحذف."
   },
   "pwa": {
     "version": {
@@ -322,10 +500,135 @@
       "copied": "تم النسخ"
     },
     "update": {
-      "title": "يوجد إصدار جديد جاهز",
-      "description": "اضغط للحصول على أحدث إصدار. لن يستغرق الأمر سوى لحظة، ولن يضيع أي شيء محفوظ.",
-      "action": "التحديث الآن",
-      "updating": "جارٍ التحديث…"
+      "updating": "جارٍ التحديث إلى أحدث نسخة…"
     }
+  },
+  "profile": {
+    "title": "ملفي الشخصي",
+    "subtitle": "حسابك أنت: بياناتك وكلمة المرور والأجهزة واللغة.",
+    "header": {
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "memberSince": "عضو منذ"
+    },
+    "sections": {
+      "details": {
+        "title": "البيانات الشخصية",
+        "description": "اسمك وأرقامك كما يراها باقي فريق المحل."
+      },
+      "devices": {
+        "title": "الأجهزة المسجّل دخولها",
+        "description": "الأماكن المسجّل فيها دخول حسابك الآن."
+      },
+      "password": {
+        "title": "كلمة المرور",
+        "description": "تغييرها يسجّل خروجك من كل الأجهزة الأخرى."
+      },
+      "language": {
+        "title": "اللغة",
+        "description": "تُستخدم على هذا الجهاز الآن، وكلما سجّلت الدخول."
+      },
+      "passcode": {
+        "title": "رمز الدخول",
+        "description": "ستة أرقام تفتح بها نقطة البيع بعد قفلها."
+      },
+      "passkeys": {
+        "title": "مفاتيح المرور",
+        "description": "ادخل ببصمة الوجه أو الإصبع أو Windows Hello بدل كلمة المرور."
+      }
+    },
+    "details": {
+      "name": "الاسم الكامل",
+      "namePlaceholder": "اسمك الكامل",
+      "phone": "رقم الهاتف",
+      "whatsapp": "واتساب",
+      "whatsappHint": "فقط إذا كان مختلفًا عن رقم الهاتف.",
+      "email": "البريد الإلكتروني",
+      "emailNote": "تسجّل الدخول بهذا العنوان، ولا يغيّره إلا المسؤول.",
+      "saved": "تم حفظ بياناتك."
+    },
+    "password": {
+      "open": "تغيير كلمة المرور",
+      "title": "تغيير كلمة المرور",
+      "description": "أدخل كلمة المرور الحالية، ثم الجديدة مرتين.",
+      "current": "كلمة المرور الحالية",
+      "currentPlaceholder": "كلمة مرورك الحالية",
+      "new": "كلمة المرور الجديدة",
+      "newPlaceholder": "اختر كلمة مرور جديدة",
+      "newNote": "8 أحرف على الأقل.",
+      "confirm": "أعد كتابة كلمة المرور الجديدة",
+      "confirmPlaceholder": "أعد كتابة كلمة المرور الجديدة",
+      "submit": "تغيير كلمة المرور",
+      "changed": "تم تغيير كلمة المرور، وسُجّل خروج أجهزتك الأخرى.",
+      "mismatch": "كلمتا المرور غير متطابقتين."
+    },
+    "language": {
+      "label": "لغة الواجهة"
+    },
+    "devices": {
+      "browserOn": "{browser} على {system}",
+      "unknownDevice": "جهاز غير معروف",
+      "thisDevice": "هذا الجهاز",
+      "lastActive": "آخر نشاط {when}",
+      "signOut": "تسجيل الخروج",
+      "signOutTitle": "تسجيل خروج هذا الجهاز؟",
+      "signOutConsequence": "سيحتاج من يستخدمه إلى تسجيل الدخول من جديد.",
+      "signedOut": "تم تسجيل خروج الجهاز.",
+      "signOutOthers": "تسجيل الخروج من كل الأجهزة الأخرى",
+      "signOutOthersTitle": "تسجيل الخروج من كل الأجهزة الأخرى؟",
+      "signOutOthersConsequence": "كل جهاز غير هذا سيحتاج إلى تسجيل الدخول من جديد.",
+      "signedOutOthers": "تم تسجيل الخروج من كل الأجهزة الأخرى.",
+      "onlyThisDevice": "أنت مسجّل الدخول على هذا الجهاز فقط."
+    },
+    "back": "العودة إلى البيع",
+    "passkeys": {
+      "unnamed": "مفتاح مرور",
+      "synced": "متزامن على أجهزتك",
+      "oneDevice": "على جهاز واحد",
+      "added": "أُضيف في {when}",
+      "remove": "إزالة مفتاح المرور {name}",
+      "removeTitle": "إزالة مفتاح المرور هذا؟",
+      "removeConsequence": "لن يُدخلك بعد الآن. كلمة المرور تبقى تعمل.",
+      "removeConfirm": "إزالة",
+      "addedToast": "أُضيف مفتاح المرور. في المرة القادمة ادخل به.",
+      "removedToast": "أُزيل مفتاح المرور.",
+      "loadFailed": "تعذّر تحميل مفاتيح المرور.",
+      "empty": "لا مفاتيح مرور بعد. أضف واحدًا على الهاتف أو الحاسوب الذي تستخدمه أكثر.",
+      "add": "إضافة مفتاح مرور",
+      "unsupported": "هذا المتصفح لا يدعم مفاتيح المرور."
+    }
+  },
+  "passcode": {
+    "enter": "رمز الدخول",
+    "enterNote": "{length} أرقام تفتح بها نقطة البيع بعد قفلها.",
+    "confirm": "أعد كتابة الرمز",
+    "confirmNote": "اكتب الأرقام نفسها مرة أخرى.",
+    "mismatch": "الرمزان غير متطابقين. ابدأ من جديد.",
+    "saved": "حُفظ رمز الدخول.",
+    "saving": "جارٍ الحفظ",
+    "setupTitle": "اختر رمز دخول",
+    "setupDescription": "تُقفل نقطة البيع إذا تُركت دون استخدام. تفتحها برمزك بدل البريد وكلمة المرور.",
+    "signOut": "تسجيل الخروج",
+    "change": "تغيير رمز الدخول",
+    "changeTitle": "تغيير رمز الدخول",
+    "changeDescription": "اكتب الرمز الجديد مرتين."
+  },
+  "lock": {
+    "title": "من يبيع الآن؟",
+    "description": "اختر اسمك ثم اكتب رمز الدخول.",
+    "passcode": "رمز الدخول",
+    "unlocking": "جارٍ الفتح",
+    "changePerson": "شخص آخر",
+    "usePassword": "الدخول بالبريد وكلمة المرور",
+    "lockedOut": "محاولات خاطئة كثيرة. ادخل بالبريد وكلمة المرور لفتح نقطة البيع.",
+    "loadFailed": "تعذّر تحميل الأشخاص على هذا الجهاز.",
+    "retry": "إعادة المحاولة"
+  },
+  "desktop": {
+    "minimize": "تصغير النافذة",
+    "close": "إغلاق التطبيق",
+    "closeConfirmTitle": "إغلاق التطبيق؟",
+    "closeConfirmConsequence": "ستُحذف القطع الموجودة في السلة الآن. يبقى حسابك مسجّلًا على هذا الجهاز.",
+    "closeConfirmYes": "إغلاق"
   }
 }

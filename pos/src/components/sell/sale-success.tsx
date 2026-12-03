@@ -2,41 +2,34 @@
 
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Gift } from "lucide-react";
-import { GIFT_ORDER_TYPE } from "@organza/shared/constants/order";
-import type { Order } from "@organza/shared/types/order";
-import { SELECTABLE } from "@organza/shared/lib/nativeGestures";
+import { CheckCircle2, Gift, Repeat } from "lucide-react";
+import { GIFT_ORDER_TYPE } from "@store/shared/constants/order";
+import type { Order } from "@store/shared/types/order";
+import { SELECTABLE } from "@store/shared/lib/nativeGestures";
 import { useMoneyFormatter } from "@/hooks/use-money-formatter";
-import { Button } from "@/components/ui/button";
+import { Button, Typography } from "@store/ui";
 import { POS_ORDER_CHANNEL, SALE_SUCCESS_RESET_MS } from "@/constants/pos";
+import { fromCents, toCents } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import type { ExchangeOutcome } from "@/types/exchange";
 
 interface SaleSuccessProps {
   order: Order;
   onNewSale: () => void;
+  // Set after an exchange: the headline is the money that changed hands, not the new pieces' total.
+  exchange?: ExchangeOutcome | null;
 }
 
-// Confirmation the sale went through: the order number to read out, and the
-// amount taken. It clears itself after a few seconds so the till is never
-// left sitting on a finished sale when the next customer walks up — and
-// "new sale" is right there for whoever is quicker than the timer.
-//
-// A WhatsApp order is not finished, it is filed: it says so, names the
-// customer it goes to, and says what happens next, because the goods are
-// still on the shelf until someone starts preparing it.
-//
-// A gift is finished, but nothing was taken for it. Showing it the same way
-// as a sale would put a big "0.00" where the amount goes, which reads as a
-// sale that went wrong rather than as a piece deliberately given away — so it
-// gets the violet of the button that made it, and says the two things that
-// are actually true: the stock has left, and no money was taken.
-export function SaleSuccess({ order, onNewSale }: SaleSuccessProps) {
+// Clears itself after a few seconds; a WhatsApp order is filed not finished, and a gift shows pieces gone, never a 0.00 that reads as a failed sale.
+export function SaleSuccess({ order, onNewSale, exchange = null }: SaleSuccessProps) {
   const t = useTranslations("sell.success");
   const formatMoney = useMoneyFormatter();
 
   const isGift = order.type === GIFT_ORDER_TYPE;
   const isCounterSale = order.channel === POS_ORDER_CHANNEL;
   const giftedCount = order.items.reduce((total, item) => total + item.quantity, 0);
+
+  const exchangeAmount = exchange ? formatMoney(fromCents(Math.abs(toCents(exchange.difference)))) : "";
 
   useEffect(() => {
     const timer = setTimeout(onNewSale, SALE_SUCCESS_RESET_MS);
@@ -45,48 +38,77 @@ export function SaleSuccess({ order, onNewSale }: SaleSuccessProps) {
 
   return (
     <div
-      // A completed sale is worth announcing to a screen reader without
-      // stealing focus from whatever the cashier does next.
       role="status"
       className={cn(
-        "flex flex-col items-center gap-4 rounded-xl border px-6 py-12 text-center",
-        isGift ? "border-gift/30 bg-gift/10" : "border-emerald-500/30 bg-emerald-500/10"
+        "flex flex-col items-center gap-4 rounded-panel border px-6 py-12 text-center",
+        isGift ? "border-tint-3-ink/30 bg-tint-3-bg" : "border-success-300 bg-success-50",
       )}
     >
-      {isGift ? (
-        <Gift className="size-12 text-gift" aria-hidden="true" />
+      {exchange ? (
+        <Repeat className="size-12 text-success-700" aria-hidden="true" />
+      ) : isGift ? (
+        <Gift className="size-12 text-tint-3-ink" aria-hidden="true" />
       ) : (
-        <CheckCircle2 className="size-12 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+        <CheckCircle2 className="size-12 text-success-700" aria-hidden="true" />
       )}
 
       <div className="flex flex-col gap-1">
-        <p className="text-xl font-semibold">
-          {isGift ? t("giftTitle") : isCounterSale ? t("title") : t("whatsappTitle")}
-        </p>
-        {/* A counter sale hands over a receipt; a WhatsApp order is quoted
-            back to the customer in the chat as an order number. A gift keeps
-            a number too — it is the record of what left the shop. */}
-        <p className="text-sm text-muted-foreground" {...SELECTABLE}>
-          {isCounterSale
-            ? t("orderNumber", { number: order.orderNumber })
-            : t("whatsappOrderNumber", { number: order.orderNumber })}
-        </p>
-        {!isGift && !isCounterSale && order.customerName && (
-          <p className="text-sm text-muted-foreground">{t("customer", { name: order.customerName })}</p>
+        <Typography variant="h2" weight="semibold">
+          {exchange ? t("exchangeTitle") : isGift ? t("giftTitle") : isCounterSale ? t("title") : t("whatsappTitle")}
+        </Typography>
+        <Typography variant="small" tone="muted" {...SELECTABLE}>
+          {exchange && order.exchangeOf
+            ? t("exchangeOrderNumbers", { original: order.exchangeOf.orderNumber, number: order.orderNumber })
+            : isCounterSale
+              ? t("orderNumber", { number: order.orderNumber })
+              : t("whatsappOrderNumber", { number: order.orderNumber })}
+        </Typography>
+        {/* A credit sale names who owes it, and how much is still to come. */}
+        {order.customerName && (order.onCredit || (!isGift && !isCounterSale)) && (
+          <Typography variant="small" tone="muted">
+            {t("customer", { name: order.customerName })}
+          </Typography>
         )}
       </div>
 
-      {isGift ? (
+      {exchange ? (
+        <div className="flex flex-col items-center gap-1" data-test-selector="pos-exchange-success">
+          <Typography variant="display" className="tabular-nums">
+            {exchangeAmount}
+          </Typography>
+          <Typography variant="h3" weight="semibold" tone={exchange.settlement === "REFUNDED" ? "error" : "ink"}>
+            {t(`exchangeSettled.${exchange.settlement}`, { amount: exchangeAmount })}
+          </Typography>
+        </div>
+      ) : isGift ? (
         // What a gift's headline figure is: pieces gone, not money in.
-        <p className="text-3xl font-bold tabular-nums text-gift">{t("giftCount", { count: giftedCount })}</p>
+        <Typography variant="display" tone="inherit" className="tabular-nums text-tint-3-ink">
+          {t("giftCount", { count: giftedCount })}
+        </Typography>
       ) : (
-        <p className="text-3xl font-bold tabular-nums">{formatMoney(order.total)}</p>
+        <Typography variant="display" className="tabular-nums">
+          {formatMoney(order.total)}
+        </Typography>
       )}
 
-      {isGift && <p className="max-w-xs text-sm text-muted-foreground">{t("giftNextStep")}</p>}
-      {!isGift && !isCounterSale && <p className="max-w-xs text-sm text-muted-foreground">{t("whatsappNextStep")}</p>}
+      {order.onCredit && Number(order.balance) > 0 && (
+        <Typography
+          variant="h3"
+          weight="semibold"
+          tone="error"
+          className="tabular-nums"
+          data-test-selector="pos-sale-credit-balance"
+        >
+          {t("creditBalance", { amount: formatMoney(order.balance) })}
+        </Typography>
+      )}
+      {(isGift || !isCounterSale) && (
+        <Typography variant="small" tone="muted" className="max-w-xs">
+          {isGift ? t("giftNextStep") : t("whatsappNextStep")}
+        </Typography>
+      )}
 
-      <Button type="button" onClick={onNewSale} data-test-selector="pos-new-sale" className="w-full max-w-xs">
+      <Button type="button" onClick={onNewSale} data-testid="pos-new-sale" className={"w-full max-w-xs"}>
         {t("newSale")}
       </Button>
     </div>
