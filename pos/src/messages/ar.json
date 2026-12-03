@@ -336,11 +336,11 @@
       "viewCart": "عرض السلة وإتمام البيع",
       "scan": "مسح باركود",
       "searchPlaceholder": "ابحث بالاسم أو الباركود",
-      "searchPlaceholderShort": "ابحث عن منتج",
       "add": "إضافة {name} إلى السلة",
       "addToCart": "أضف للسلة",
       "cartCount": "{count, plural, zero {السلة فارغة} one {قطعة واحدة في السلة} two {قطعتان في السلة} few {{count, number, plain} قطع في السلة} many {{count, number, plain} قطعة في السلة} other {{count, number, plain} قطعة في السلة}}",
-      "clearConfirmConsequence": "تُحذف كل القطع والخصومات من هذا البيع."
+      "clearConfirmConsequence": "تُحذف كل القطع والخصومات من هذا البيع.",
+      "scanShort": "مسح"
     },
     "credit": {
       "title": "بيع بالدين",

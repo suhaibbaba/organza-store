@@ -37,7 +37,7 @@ export function TopBar({ tools }: TopBarProps) {
 
           {tools && (
             <div
-              className="order-last flex w-full min-w-0 items-center gap-2 pb-3 desk:order-none desk:w-auto desk:flex-1 desk:pb-0"
+              className="order-last flex w-full min-w-0 flex-wrap items-center gap-2 pb-3 tab:flex-nowrap desk:order-none desk:w-auto desk:flex-1 desk:pb-0"
               data-test-selector="pos-top-bar-tools"
             >
               {tools}

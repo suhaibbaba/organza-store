@@ -6,7 +6,7 @@ import {
   GIFT_ORDER_TYPE,
 } from "@store/shared/constants/order";
 import type { ReturnOrderItemInput } from "@store/shared/schemas/order";
-import type { ExchangeSettlement, Order, OrderItem, OrderSummary } from "@store/shared/types/order";
+import type { ExchangeSettlement, OrderItem, OrderSummary } from "@store/shared/types/order";
 import { fromCents, toCents } from "@/lib/money";
 import { EXCHANGE_CODE_MIN_DIGITS, EXCHANGE_SKU_PATTERN } from "@/constants/exchange";
 import type { CartLine } from "@/types/cart";

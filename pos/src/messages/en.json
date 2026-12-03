@@ -336,11 +336,11 @@
       "viewCart": "View cart and complete sale",
       "scan": "Scan barcode",
       "searchPlaceholder": "Search by name or barcode",
-      "searchPlaceholderShort": "Search products",
       "add": "Add {name} to the cart",
       "addToCart": "Add to cart",
       "cartCount": "{count, plural, zero {The cart is empty} one {{count, number, plain} piece in the cart} other {{count, number, plain} pieces in the cart}}",
-      "clearConfirmConsequence": "Every piece and discount on this sale is removed."
+      "clearConfirmConsequence": "Every piece and discount on this sale is removed.",
+      "scanShort": "Scan"
     },
     "credit": {
       "title": "Sell on credit",

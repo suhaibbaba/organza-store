@@ -3,8 +3,6 @@
 import type { FormEvent, RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { SearchField as UiSearchField, Spinner } from "@store/ui";
-import { useMediaQuery } from "@/hooks/use-media-query";
-import { TAB_MEDIA_QUERY } from "@/constants/layout";
 import { cn } from "@/lib/utils";
 
 interface SearchFieldProps {
@@ -20,7 +18,6 @@ interface SearchFieldProps {
 // Typing narrows the grid (cross-language backend search, rule 10); Enter looks the text up as a barcode or SKU.
 export function SearchField({ value, onChange, onSubmitCode, isLooking, inputRef, className }: SearchFieldProps) {
   const t = useTranslations("sell");
-  const isTab = useMediaQuery(TAB_MEDIA_QUERY);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -45,7 +42,7 @@ export function SearchField({ value, onChange, onSubmitCode, isLooking, inputRef
         onClear={isLooking ? undefined : () => onChange("")}
         clearLabel={t("search.clear")}
         // The full sentence does not fit beside two buttons at 390px.
-        placeholder={isTab ? t("screen.searchPlaceholder") : t("screen.searchPlaceholderShort")}
+        placeholder={t("screen.searchPlaceholder")}
         autoComplete="off"
         enterKeyHint="search"
         data-testid="pos-search-input"

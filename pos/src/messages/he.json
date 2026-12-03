@@ -336,11 +336,11 @@
       "viewCart": "הצגת הסל וסיום המכירה",
       "scan": "סריקת ברקוד",
       "searchPlaceholder": "חיפוש לפי שם או ברקוד",
-      "searchPlaceholderShort": "חיפוש מוצר",
       "add": "הוספת {name} לסל",
       "addToCart": "הוספה לסל",
       "cartCount": "{count, plural, zero {הסל ריק} one {פריט אחד בסל} two {שני פריטים בסל} other {{count, number, plain} פריטים בסל}}",
-      "clearConfirmConsequence": "כל הפריטים וההנחות במכירה הזו יימחקו."
+      "clearConfirmConsequence": "כל הפריטים וההנחות במכירה הזו יימחקו.",
+      "scanShort": "סריקה"
     },
     "credit": {
       "title": "מכירה בהקפה",
