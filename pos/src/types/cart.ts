@@ -1,3 +1,4 @@
+import type { DISCOUNT_ENTRY_MODES } from "@/constants/pos";
 import type { I18n } from "@store/shared/types/common";
 import type { DiscountType } from "@store/shared/types/order";
 import type { QuickSellItemInput } from "@store/shared/schemas/order";
@@ -25,6 +26,8 @@ export interface CartLine {
 }
 
 // Both null = no discount; the schema refuses a half-set pair.
+export type DiscountEntryMode = (typeof DISCOUNT_ENTRY_MODES)[number];
+
 export interface DiscountState {
   type: DiscountType | null;
   value: string | null;
