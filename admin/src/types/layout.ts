@@ -13,3 +13,9 @@ export interface BreadcrumbCrumb {
   href: string;
   label: string;
 }
+
+// This tab's in-app history: every entry's URL by position, and the position showing now.
+export interface NavHistory {
+  urls: string[];
+  index: number;
+}

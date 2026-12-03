@@ -132,7 +132,8 @@ export function ExchangeBuilder({ order }: { order: Order }) {
     mutation.mutate(input, {
       onSuccess: (created) => {
         toast.success("orders.exchange.done", { number: created.orderNumber });
-        router.push(`/orders/${created.id}`);
+        // Replace, so "back" from the new order never reopens the finished exchange.
+        router.replace(`/orders/${created.id}`);
       },
     });
   }
