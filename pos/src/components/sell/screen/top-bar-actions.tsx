@@ -25,7 +25,7 @@ export function TopBarActions({ onScan, onQuickSell, onExchange, isExchanging = 
         onClick={onScan}
         aria-label={t("screen.scan")}
         data-test-selector="pos-scan-open"
-        icon={<ScanBarcode className="size-4" aria-hidden="true" />}
+        icon={<ScanBarcode className="size-4 shrink-0" aria-hidden="true" />}
         title={t("screen.scan")}
         className="max-tab:flex-1 tab:w-11 tab:shrink-0 tab:px-0"
       >
@@ -37,7 +37,7 @@ export function TopBarActions({ onScan, onQuickSell, onExchange, isExchanging = 
           variant="secondary"
           onClick={onQuickSell}
           data-test-selector="pos-quick-sell-open"
-          icon={<Zap className="size-4 text-warning-700" aria-hidden="true" />}
+          icon={<Zap className="size-4 shrink-0 text-warning-700" aria-hidden="true" />}
           className="px-3 max-tab:flex-1 tab:shrink-0"
         >
           {t("quickSell.open")}
@@ -50,7 +50,7 @@ export function TopBarActions({ onScan, onQuickSell, onExchange, isExchanging = 
           onClick={onExchange}
           aria-label={t("exchange.open")}
           data-testid="pos-exchange-open"
-          icon={<Repeat className="size-4" aria-hidden="true" />}
+          icon={<Repeat className="size-4 shrink-0" aria-hidden="true" />}
           className="px-3 max-tab:flex-1 tab:shrink-0"
         >
           {t("exchange.open")}

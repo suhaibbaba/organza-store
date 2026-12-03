@@ -455,10 +455,9 @@ router.post(
     if (onCredit && !can(req.user!, "order.sellOnCredit")) {
       throw new AppError(403, ERROR_CODES.FORBIDDEN);
     }
-    // A counter credit sale names its Customer row; an online one is found or created from its phone below.
-    const creditCustomer =
-      onCredit && body.customerId ? await prisma.customer.findUnique({ where: { id: body.customerId } }) : null;
-    if (onCredit && body.customerId && !creditCustomer) {
+    // A counter sale may name its Customer row (a credit one must); an online one is found or created from its phone below.
+    const namedCustomer = body.customerId ? await prisma.customer.findUnique({ where: { id: body.customerId } }) : null;
+    if (body.customerId && !namedCustomer) {
       throw new AppError(404, ERROR_CODES.CUSTOMER_NOT_FOUND);
     }
 
@@ -517,8 +516,8 @@ router.post(
       const creditSettled = onCredit && paidNow.greaterThanOrEqualTo(totals.total);
 
       // A WhatsApp order finds or creates its customer by phone, so their orders gather on one page.
-      const customer = creditCustomer
-        ? creditCustomer
+      const customer = namedCustomer
+        ? namedCustomer
         : isOnlineChannel(body.channel) && body.customerName && body.customerPhone
           ? await ensureCustomerForOrder(
               tx,
@@ -549,12 +548,12 @@ router.post(
               ? STORE_ORDER_INITIAL_PAYMENT_STATUS
               : ONLINE_ORDER_INITIAL_PAYMENT_STATUS) as PaymentStatus,
           collectedAt: onCredit ? (creditSettled ? now : null) : isSettled ? now : null,
-          customerName: creditCustomer?.name ?? body.customerName ?? null,
-          customerPhone: creditCustomer?.phone ?? body.customerPhone ?? null,
-          customerWhatsapp: creditCustomer ? creditCustomer.whatsapp : (body.customerWhatsapp ?? null),
-          customerAddress: creditCustomer ? creditCustomer.address : (body.customerAddress ?? null),
-          customerLatitude: creditCustomer ? creditCustomer.latitude : (body.customerLatitude ?? null),
-          customerLongitude: creditCustomer ? creditCustomer.longitude : (body.customerLongitude ?? null),
+          customerName: namedCustomer?.name ?? body.customerName ?? null,
+          customerPhone: namedCustomer?.phone ?? body.customerPhone ?? null,
+          customerWhatsapp: namedCustomer ? namedCustomer.whatsapp : (body.customerWhatsapp ?? null),
+          customerAddress: namedCustomer ? namedCustomer.address : (body.customerAddress ?? null),
+          customerLatitude: namedCustomer ? namedCustomer.latitude : (body.customerLatitude ?? null),
+          customerLongitude: namedCustomer ? namedCustomer.longitude : (body.customerLongitude ?? null),
           customerId: customer?.id ?? null,
           onCredit,
           paidAmount: paidNow,

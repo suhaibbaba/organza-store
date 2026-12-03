@@ -22,6 +22,8 @@ interface CreditOrderSheetProps {
   total: string;
   isSubmitting: boolean;
   errorCode: string | null;
+  // The customer already linked to the sale, picked to start with.
+  initialCustomer?: PickedCustomer | null;
   onConfirm: (credit: CreditCheckout) => void;
 }
 
@@ -38,6 +40,7 @@ function CreditOrderForm({
   total,
   isSubmitting,
   errorCode,
+  initialCustomer = null,
   onConfirm,
 }: CreditOrderSheetProps) {
   const t = useTranslations("sell.credit");
@@ -45,7 +48,7 @@ function CreditOrderForm({
   const formatMoney = useMoneyFormatter();
   const currency = useCurrencySymbol();
   const translateError = useTranslateError();
-  const [customer, setCustomer] = useState<PickedCustomer | null>(null);
+  const [customer, setCustomer] = useState<PickedCustomer | null>(initialCustomer);
   const [paidNow, setPaidNow] = useState("");
   const [keptKeys, setKeptKeys] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
