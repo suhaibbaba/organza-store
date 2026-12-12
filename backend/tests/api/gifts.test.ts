@@ -188,6 +188,127 @@ describe("Gift orders", () => {
     });
   });
 
+  // One piece given away inside a sale (spec.md "Gifts": a gifted line)
+  describe("a gifted line inside a sale", () => {
+    it("prices that line at zero, keeps its cost, and charges the rest", async () => {
+      const admin = await getSession("ADMIN");
+      const dress = await sellableProduct(admin.token, { basePrice: "300", cost: "120", stock: 5 });
+      const scarf = await sellableProduct(admin.token, { basePrice: "40", cost: "15", stock: 5 });
+
+      const res = await createOrder(admin.token, {
+        channel: "STORE",
+        items: [
+          { productId: dress.id, quantity: 1 },
+          { productId: scarf.id, quantity: 1, gift: true, discountType: "PERCENT", discountValue: "50" },
+        ],
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.data!.type).toBe("SALE");
+      expect(num(res.data!.total)).toBe(300);
+      const gifted = res.data!.items.find((item) => item.productId === scarf.id)!;
+      expect(gifted.gift).toBe(true);
+      expect(num(gifted.unitPrice)).toBe(0);
+      expect(num(gifted.lineTotal)).toBe(0);
+      // A gifted line has nothing to discount.
+      expect(gifted.discountType).toBeNull();
+      expect(num(gifted.unitCost)).toBe(15);
+      expect(res.data!.items.find((item) => item.productId === dress.id)!.gift).toBe(false);
+      // Both pieces leave the shelf.
+      expect(await readStock(admin.token, scarf.id)).toBe(4);
+    });
+
+    it("files a sale whose every line is gifted as a gift order", async () => {
+      const admin = await getSession("ADMIN");
+      const product = await sellableProduct(admin.token, { basePrice: "60", stock: 3 });
+
+      const res = await createOrder(admin.token, {
+        channel: "WHATSAPP",
+        customerName: "سارة",
+        customerPhone: "+970599777112",
+        items: [{ productId: product.id, quantity: 1, gift: true }],
+      });
+      expect(res.status).toBe(201);
+      expect(res.data!.type).toBe("GIFT");
+      // Nothing is owed, so it never waits in the collection queue.
+      expect(res.data!.paymentStatus).toBe("COLLECTED");
+    });
+
+    it("refuses a gifted line without order.createGift", async () => {
+      const admin = await getSession("ADMIN");
+      const employee = await getSession("EMPLOYEE");
+      const product = await sellableProduct(admin.token, { basePrice: "40", stock: 3 });
+      const other = await sellableProduct(admin.token, { basePrice: "40", stock: 3 });
+
+      const res = await createOrder(employee.token, {
+        channel: "STORE",
+        items: [
+          { productId: product.id, quantity: 1 },
+          { productId: other.id, quantity: 1, gift: true },
+        ],
+      });
+      expect(res.status).toBe(403);
+      expect(await readStock(admin.token, other.id)).toBe(3);
+    });
+
+    it("refuses giving away a quick-sold piece", async () => {
+      const admin = await getSession("ADMIN");
+      const res = await createOrder(admin.token, {
+        channel: "STORE",
+        items: [{ quickSell: { name: "شال", price: "30" }, quantity: 1, gift: true }],
+      });
+      expect(res.status).toBe(400);
+    });
+
+    it("takes a returned gifted line back onto the shelf and refunds nothing for it", async () => {
+      const admin = await getSession("ADMIN");
+      const dress = await sellableProduct(admin.token, { basePrice: "250", stock: 3 });
+      const scarf = await sellableProduct(admin.token, { basePrice: "40", stock: 3 });
+
+      const order = await createOrder(admin.token, {
+        channel: "STORE",
+        items: [
+          { productId: dress.id, quantity: 1 },
+          { productId: scarf.id, quantity: 1, gift: true },
+        ],
+      });
+      const gifted = order.data!.items.find((item) => item.productId === scarf.id)!;
+
+      const res = await apiRequest<OrderDto>(`/api/orders/${order.data!.id}/return`, {
+        method: "POST",
+        token: admin.token,
+        body: { items: [{ orderItemId: gifted.id, quantity: 1 }] },
+      });
+      expect(res.status).toBe(200);
+      expect(await readStock(admin.token, scarf.id)).toBe(3);
+      // The sale is still worth what was paid for the dress.
+      expect(num(res.data!.total)).toBe(250);
+    });
+
+    it("reports the gifted line as a gift, never as a sale", async () => {
+      const admin = await getSession("ADMIN");
+      const dress = await sellableProduct(admin.token, { basePrice: "300", cost: "100", stock: 5 });
+      const scarf = await sellableProduct(admin.token, { basePrice: "40", cost: "15", stock: 5 });
+
+      const before = await salesReport(admin.token);
+      const res = await createOrder(admin.token, {
+        channel: "STORE",
+        items: [
+          { productId: dress.id, quantity: 1 },
+          { productId: scarf.id, quantity: 2, gift: true },
+        ],
+      });
+      expect(res.status).toBe(201);
+      const after = await salesReport(admin.token);
+
+      expect(num(after.totals.revenue) - num(before.totals.revenue)).toBeCloseTo(300, 2);
+      // Only the dress is a piece sold; the scarves are pieces given away.
+      expect(num(after.totals.itemCount) - num(before.totals.itemCount)).toBe(1);
+      expect(num(after.totals.cost) - num(before.totals.cost)).toBeCloseTo(100, 2);
+      expect(num(after.profit!.giftCost) - num(before.profit!.giftCost)).toBeCloseTo(30, 2);
+    });
+  });
+
   // How a gift lands in the books
   describe("reporting", () => {
     it("adds nothing to sales, and its cost to what the shop spent", async () => {

@@ -186,7 +186,12 @@ export function ExchangeBuilder({ order }: { order: Order }) {
                     {translateError(lookupErrorCode)}
                   </Alert>
                 )}
-                <DraftLinesList draft={draft} isGift={false} onLineDiscountClick={setDiscountLineKey} />
+                <DraftLinesList
+                  draft={draft}
+                  isGift={false}
+                  canGiftLine={can(user, "order.createGift")}
+                  onLineDiscountClick={setDiscountLineKey}
+                />
                 {missingNew && (
                   <Typography variant="caption" tone="error" role="alert" data-test-selector="exchange-error-new">
                     {t("needNew")}

@@ -498,7 +498,8 @@
         "unitPriceHeader": "سعر القطعة",
         "discountHeader": "الخصم",
         "lineTotalHeader": "المجموع",
-        "exchanged": "{count} مستبدلة"
+        "exchanged": "{count} مستبدلة",
+        "gift": "هدية"
       },
       "totals": {
         "subtotal": "المجموع الفرعي",
@@ -633,7 +634,12 @@
         "discountApplied": "خصم {value} · ‎−{amount}",
         "discountValue": "خصم {value}",
         "stockCap": "{count, plural, zero {لا يوجد مخزون} one {هذه آخر قطعة متوفرة} two {هاتان آخر قطعتين متوفرتين} other {هذا كل المتوفر: {count, number, plain} قطعة}}",
-        "lineTotal": "مجموع القطعة"
+        "lineTotal": "مجموع القطعة",
+        "giftBadge": "هدية — بدون مقابل",
+        "gift": "هدية",
+        "ungift": "احتساب",
+        "giftFor": "إهداء {name}",
+        "ungiftFor": "احتساب {name} مرة أخرى"
       },
       "totals": {
         "subtotal": "المجموع الفرعي ({count})",

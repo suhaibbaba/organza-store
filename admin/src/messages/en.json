@@ -498,7 +498,8 @@
         "unitPriceHeader": "Unit price",
         "discountHeader": "Discount",
         "lineTotalHeader": "Total",
-        "exchanged": "{count} exchanged"
+        "exchanged": "{count} exchanged",
+        "gift": "Gift"
       },
       "totals": {
         "subtotal": "Subtotal",
@@ -633,7 +634,12 @@
         "discountApplied": "{value} discount · −{amount}",
         "discountValue": "{value} discount",
         "stockCap": "{count, plural, one {That's the last one in stock} other {That's all {count, number, plain} in stock}}",
-        "lineTotal": "Line total"
+        "lineTotal": "Line total",
+        "giftBadge": "Gift — nothing to pay",
+        "gift": "Gift",
+        "ungift": "Charge",
+        "giftFor": "Give {name} as a gift",
+        "ungiftFor": "Charge for {name} again"
       },
       "totals": {
         "subtotal": "Subtotal ({count})",

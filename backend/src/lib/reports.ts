@@ -97,8 +97,9 @@ export function lineView(range: ReportRange | null): Prisma.Sql {
     JOIN "Order" o ON o.id = oi."orderId"
     WHERE o."deletedAt" IS NULL
       AND o.status <> 'CANCELLED'::"OrderStatus"
-      -- Gifts earn nothing; they are a cost, counted by queryGiftCost below.
+      -- Gifts earn nothing, whole orders or single lines; they are a cost, counted by queryGiftCost below.
       AND o.type = 'SALE'::"OrderType"
+      AND NOT oi.gift
       ${window}
     ) base
   `;
@@ -127,7 +128,8 @@ function giftLineView(range: ReportRange | null): Prisma.Sql {
     LEFT JOIN "Variant" v ON v.id = oi."variantId"
     WHERE o."deletedAt" IS NULL
       AND o.status <> 'CANCELLED'::"OrderStatus"
-      AND o.type = 'GIFT'::"OrderType"
+      -- Every line of a GIFT order is a gift line too, so this covers both.
+      AND oi.gift
       ${window}
   `;
 }

@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { ArrowLeftRight, HandHelping, Package, Store, Undo2, Zap } from "lucide-react";
+import { ArrowLeftRight, Gift, HandHelping, Package, Store, Undo2, Zap } from "lucide-react";
 import { Button, Table, type Column, Typography } from "@store/ui";
 import type { OrderItem } from "@store/shared/types/order";
 import { testSelectorFor } from "@store/shared/lib/testSelector";
@@ -37,6 +37,8 @@ export function OrderItemsList({
   const locale = useLocale();
   const formatMoney = useMoneyFormatter();
   const tHandover = useTranslations("orders.detail.handover");
+  // A whole-order gift already says so in its header; only a gifted line inside a sale is marked.
+  const wholeGift = items.every((item) => item.gift);
 
   function renderHandover(item: OrderItem) {
     if (!handover) {
@@ -156,6 +158,18 @@ export function OrderItemsList({
                 >
                   <Zap className="size-3.5 shrink-0" aria-hidden="true" />
                   {t("quickSold")}
+                </Typography>
+              )}
+              {item.gift && !wholeGift && (
+                <Typography
+                  variant="small"
+                  tone="success"
+                  as="span"
+                  className="inline-flex items-center gap-1 font-normal"
+                  data-test-selector={testSelectorFor("order-item-gift", item.id)}
+                >
+                  <Gift className="size-3.5 shrink-0" aria-hidden="true" />
+                  {t("gift")}
                 </Typography>
               )}
               {/* returnedQuantity includes the exchanged pieces; each is told apart. */}

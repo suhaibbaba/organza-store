@@ -23,6 +23,8 @@ export interface CartLine {
   quantity: number;
   discountType: DiscountType | null;
   discountValue: string | null;
+  // Given away inside the sale (order.createGift): priced at 0; optional so a cart stashed before it still reads.
+  gift?: boolean;
 }
 
 // Both null = no discount; the schema refuses a half-set pair.

@@ -144,7 +144,8 @@ export function CartPanel({
               key={line.key}
               line={line}
               flash={scanFlash.lineKey === line.key ? scanFlash.flash : null}
-              onDiscount={isGift ? undefined : () => onLineDiscount(line.key)}
+              onDiscount={isGift || line.gift ? undefined : () => onLineDiscount(line.key)}
+              onToggleGift={canGift && !isGift && !line.quickSell ? () => cart.toggleLineGift(line.key) : undefined}
               onQuantityChange={(quantity) => cart.setQuantity(line.key, quantity)}
               onRemove={() => onRemoveLine(line.key)}
             />

@@ -187,6 +187,9 @@
       "discountApplied": "הנחה {value} · ‎−{amount}",
       "discountValue": "הנחה {value}",
       "quickSold": "מכירה מהירה",
+      "giftBadge": "מתנה",
+      "giftFor": "לתת את {name} במתנה",
+      "ungiftFor": "לחייב שוב על {name}",
       "removed": "{name} הוסר מהעגלה",
       "undo": "ביטול"
     },

@@ -187,6 +187,9 @@
       "discountApplied": "{value} discount · −{amount}",
       "discountValue": "{value} discount",
       "quickSold": "Quick sell",
+      "giftBadge": "Gift",
+      "giftFor": "Give {name} as a gift",
+      "ungiftFor": "Charge for {name} again",
       "removed": "{name} removed from the cart",
       "undo": "Undo"
     },

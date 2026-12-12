@@ -213,7 +213,12 @@ export function OrderBuilder() {
                   </Alert>
                 )}
 
-                <DraftLinesList draft={draft} isGift={isGift} onLineDiscountClick={setDiscountLineKey} />
+                <DraftLinesList
+                  draft={draft}
+                  isGift={isGift}
+                  canGiftLine={canGift}
+                  onLineDiscountClick={setDiscountLineKey}
+                />
               </div>
             </OrderFormSection>
 

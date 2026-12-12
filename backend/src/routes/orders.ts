@@ -433,10 +433,15 @@ router.post(
   asyncHandler(async (req, res) => {
     const body = req.body as CreateOrderInput;
 
-    // An Employee may not give stock away: filing a sale as a gift would let a piece walk out.
-    const isGift = body.type === GIFT_ORDER_TYPE;
-    if (isGift && !can(req.user!, "order.createGift")) {
+    // Giving stock away, whole order or one line, is order.createGift: without it a piece could walk out.
+    const giftsLines = body.items.some((item) => item.gift);
+    if ((body.type === GIFT_ORDER_TYPE || giftsLines) && !can(req.user!, "order.createGift")) {
       throw new AppError(403, ERROR_CODES.FORBIDDEN);
+    }
+    // A sale with every line given away is a gift order, so it owes nothing and never waits for collection.
+    const isGift = body.type === GIFT_ORDER_TYPE || body.items.every((item) => item.gift);
+    if (isGift && body.onCredit) {
+      throw new AppError(400, ERROR_CODES.ORDER_CREDIT_INVALID);
     }
 
     // Quick sell needs its permission and is refused on a gift: an unrecorded piece given away leaves no trace.
@@ -536,7 +541,7 @@ router.post(
       const order = await tx.order.create({
         data: {
           channel: body.channel,
-          type: body.type as OrderType,
+          type: (isGift ? GIFT_ORDER_TYPE : body.type) as OrderType,
           status: (isCounterSale ? STORE_ORDER_INITIAL_STATUS : ONLINE_ORDER_INITIAL_STATUS) as OrderStatus,
           paymentMethod: body.paymentMethod,
           // A courier order is not paid until the delivery company settles up (spec.md "Payment collection").
@@ -582,6 +587,7 @@ router.post(
               unitCost: line.unitCost,
               quantity: line.quantity,
               quickSold: line.quickSold ?? false,
+              gift: line.gift ?? false,
               discountType: line.discountType,
               discountValue: line.discountValue,
               discountAmount: line.discountAmount,
@@ -692,9 +698,12 @@ router.patch(
     // Re-priced from the line snapshots, never today's catalogue: a past sale keeps its price.
     const repriced = existing.items.map((item) => {
       const patch = itemPatches.get(item.id);
-      const discount = patch
-        ? { discountType: patch.discountType ?? null, discountValue: patch.discountValue ?? null }
-        : { discountType: item.discountType, discountValue: item.discountValue?.toString() ?? null };
+      // A gifted line has nothing to discount.
+      const discount = item.gift
+        ? { discountType: null, discountValue: null }
+        : patch
+          ? { discountType: patch.discountType ?? null, discountValue: patch.discountValue ?? null }
+          : { discountType: item.discountType, discountValue: item.discountValue?.toString() ?? null };
       const line = priceLine(item.unitPrice.toString(), item.quantity, discount);
       return { id: item.id, ...discount, ...line };
     });
@@ -956,6 +965,9 @@ router.post(
   asyncHandler(async (req, res) => {
     const body = req.body as ExchangeOrderInput;
     const user = req.user!;
+    if (body.items.some((item) => item.gift) && !can(user, "order.createGift")) {
+      throw new AppError(403, ERROR_CODES.FORBIDDEN);
+    }
 
     // Priced before the transaction, from today's catalogue, exactly as a sale is.
     const lines = await priceRequestedItems(body.items.map((item) => ({ ...item, productId: item.productId! })));
@@ -1105,6 +1117,7 @@ router.post(
               unitPrice: line.unitPrice,
               unitCost: line.unitCost,
               quantity: line.quantity,
+              gift: line.gift ?? false,
               discountType: line.discountType,
               discountValue: line.discountValue,
               discountAmount: line.discountAmount,

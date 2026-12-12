@@ -13,6 +13,7 @@ interface RequestedItem {
   quantity: number;
   discountType?: DiscountType | null;
   discountValue?: string | null;
+  gift?: boolean;
 }
 
 interface DiscountInput {
@@ -75,7 +76,7 @@ export async function priceRequestedItems(items: readonly RequestedItem[]): Prom
     const resolvedCost = variant?.cost ?? product.cost ?? null;
     const line = priceLine(unitPrice, item.quantity, item);
 
-    priced.push({
+    const pricedLine: PricedOrderItem = {
       productId: product.id,
       variantId: variant?.id ?? null,
       name: product.name,
@@ -88,23 +89,29 @@ export async function priceRequestedItems(items: readonly RequestedItem[]): Prom
       discountValue: item.discountValue ?? null,
       discountAmount: line.discountAmount,
       lineTotal: line.lineTotal,
-    });
+    };
+    priced.push(item.gift ? asGiftLine(pricedLine) : pricedLine);
   }
 
   return priced;
 }
 
-// A gift re-prices every line to zero (not a 100% discount) and keeps unitCost — the figure gifts are reported at.
-export function asGiftLines(lines: readonly PricedOrderItem[]): PricedOrderItem[] {
+// A gift is priced at zero (not a 100% discount) and keeps unitCost — the figure gifts are reported at.
+export function asGiftLine(line: PricedOrderItem): PricedOrderItem {
   const free = ZERO_MONEY().toFixed(2);
-  return lines.map((line) => ({
+  return {
     ...line,
     unitPrice: free,
     discountType: null,
     discountValue: null,
     discountAmount: free,
     lineTotal: free,
-  }));
+    gift: true,
+  };
+}
+
+export function asGiftLines(lines: readonly PricedOrderItem[]): PricedOrderItem[] {
+  return lines.map(asGiftLine);
 }
 
 // Sums lines per stock target, so the same variant listed twice is checked and deducted as one total.

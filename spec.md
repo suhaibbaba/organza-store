@@ -1595,6 +1595,21 @@ order of type **`GIFT`**.
 - It is **excluded from sales entirely**, and what it cost the shop is **subtracted as a cost of
   doing business** (alongside expenses), not as cost of goods sold.
 
+**A gifted line inside a sale.** One piece can be given away without giving the whole order away —
+a scarf thrown in with a dress. Every line in the POS cart, the admin's new-order page and the
+exchange builder has a gift toggle, offered to whoever holds `order.createGift` (the same,
+configurable permission) and never on a quick-sold line.
+
+- The line is stored with `OrderItem.gift = true`, **priced at zero with `unitCost` kept**, and
+  carries no discount; the rest of the order is an ordinary sale, and the order-level discount
+  applies to what is still charged.
+- Every line of a `GIFT` order has `gift = true` too, so reporting reads one flag: a gifted line is
+  out of sales, pieces sold and COGS, and in the gifts figure (at cost, or at catalogue price under
+  the margin method), exactly like a whole-order gift.
+- A sale whose **every** line is gifted is filed as a `GIFT` order (and refused on credit).
+- Returned or exchanged, a gifted line goes back on the shelf and carries **nothing** — no refund,
+  no exchange credit — because nothing was paid for it.
+
 ### Reporting: the money states, stated explicitly
 
 Every totals block already splits revenue three ways (see "Reports: sold vs. collected"). The

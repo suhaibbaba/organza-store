@@ -49,6 +49,8 @@ export interface OrderItem {
   exchangedQuantity: number;
   // Quick-sold at the counter (spec.md "Quick sell"); a snapshot, so it outlives the product's completion.
   quickSold: boolean;
+  // Given away inside the order: priced at 0, reported as a gift.
+  gift: boolean;
   thumbnailUrl: string | null;
   // Credit sales: null = still kept in the shop for the customer.
   handedOverAt: string | null;
