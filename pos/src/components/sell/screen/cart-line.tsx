@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Percent, Trash2 } from "lucide-react";
+import { Gift, Percent, Trash2 } from "lucide-react";
 import { testSelectorFor } from "@store/shared/lib/testSelector";
 import { Badge, IconButton, QuantityStepper, Typography } from "@store/ui";
 import { MIN_CART_QUANTITY, SCAN_FLASH_MS } from "@/constants/pos";
@@ -21,6 +21,8 @@ interface CartLineProps {
   flash: ScanFlash | null;
   // Absent on a gift: it is priced at zero, so a discount would describe money that never existed.
   onDiscount?: () => void;
+  // Absent when the person may not give stock away, on a quick-sold line, and on a whole-order gift.
+  onToggleGift?: () => void;
   onQuantityChange: (quantity: number) => void;
   onRemove: () => void;
 }
@@ -31,7 +33,7 @@ const VARIANT_NAME_SEPARATOR = " / ";
 const LINE_TOOL = "hit-area";
 
 // Removing asks nothing: the selling screen offers Undo in a toast instead, so a busy till never waits on a question.
-export function CartLine({ line, flash, onDiscount, onQuantityChange, onRemove }: CartLineProps) {
+export function CartLine({ line, flash, onDiscount, onToggleGift, onQuantityChange, onRemove }: CartLineProps) {
   const t = useTranslations("sell");
   const locale = useLocale();
   const formatMoney = useMoneyFormatter();
@@ -71,9 +73,14 @@ export function CartLine({ line, flash, onDiscount, onQuantityChange, onRemove }
             className={cn(LINE_TOOL, "-mt-2 -me-2")}
           />
         </div>
-        {(chips.length > 0 || line.quickSell) && (
+        {(chips.length > 0 || line.quickSell || line.gift) && (
           <span className="flex flex-wrap gap-1">
             {line.quickSell && <Badge tone="warning">{t("cart.quickSold")}</Badge>}
+            {line.gift && (
+              <Badge tone="success" data-testid={testSelectorFor("pos-cart-line-gift-badge", line.key)}>
+                {t("cart.giftBadge")}
+              </Badge>
+            )}
             {chips.map((chip) => (
               <Badge key={chip} tone="neutral">
                 {chip}
@@ -100,6 +107,16 @@ export function CartLine({ line, flash, onDiscount, onQuantityChange, onRemove }
             valueLabel={t("cart.quantity", { name: fullName })}
             className="w-32"
           />
+          {onToggleGift && (
+            <IconButton
+              label={line.gift ? t("cart.ungiftFor", { name: fullName }) : t("cart.giftFor", { name: fullName })}
+              icon={<Gift aria-hidden="true" />}
+              onClick={onToggleGift}
+              aria-pressed={line.gift === true}
+              data-testid={testSelectorFor("pos-cart-line-gift", line.key)}
+              className={cn(LINE_TOOL, line.gift && "text-success-700")}
+            />
+          )}
           {onDiscount && (
             <IconButton
               label={t("cart.discountFor", { name: fullName })}

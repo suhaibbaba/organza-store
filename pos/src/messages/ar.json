@@ -187,6 +187,9 @@
       "discountApplied": "خصم {value} · ‎−{amount}",
       "discountValue": "خصم {value}",
       "quickSold": "بيع سريع",
+      "giftBadge": "هدية",
+      "giftFor": "إهداء {name}",
+      "ungiftFor": "احتساب {name} مرة أخرى",
       "removed": "أُزيلت {name} من السلة",
       "undo": "تراجع"
     },

@@ -72,8 +72,9 @@ export function toCartLine(product: Product, variant: Variant | null): CartLine 
   };
 }
 
+// A gifted line is worth nothing to the sale, exactly as the backend prices it.
 export function lineGrossCents(line: CartLine): number {
-  return multiplyCents(toCents(line.unitPrice), line.quantity);
+  return line.gift ? 0 : multiplyCents(toCents(line.unitPrice), line.quantity);
 }
 
 export function lineDiscountCents(line: CartLine): number {
@@ -114,7 +115,8 @@ export function toOrderItems(lines: readonly CartLine[]): CreateOrderItemInput[]
     ...(line.quickSell ? { quickSell: line.quickSell } : { productId: line.productId! }),
     ...(line.variantId ? { variantId: line.variantId } : {}),
     quantity: line.quantity,
-    ...(line.discountType && line.discountValue
+    ...(line.gift ? { gift: true } : {}),
+    ...(!line.gift && line.discountType && line.discountValue
       ? { discountType: line.discountType, discountValue: line.discountValue }
       : {}),
   }));

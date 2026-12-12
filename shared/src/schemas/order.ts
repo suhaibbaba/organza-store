@@ -109,10 +109,14 @@ export const createOrderItemSchema = z
     quantity: z.coerce.number().int().min(1, ERROR_CODES.VALIDATION_INVALID_NUMBER),
     // Credit sales only: the piece stays in the shop until the customer collects it.
     keptInShop: booleanInput.optional(),
+    // Given away inside a sale: priced at 0, needs order.createGift (checked on the backend).
+    gift: booleanInput.optional(),
     ...discountShape,
   })
   .refine(isDiscountConsistent, DISCOUNT_REFINEMENT)
-  .refine(isOrderItemSourceValid, ITEM_SOURCE_REFINEMENT);
+  .refine(isOrderItemSourceValid, ITEM_SOURCE_REFINEMENT)
+  // An unrecorded piece given away would leave no trace, exactly as a quick sale on a gift order.
+  .refine((v) => !(v.gift && v.quickSell), ITEM_SOURCE_REFINEMENT);
 export type CreateOrderItemInput = z.infer<typeof createOrderItemSchema>;
 
 // Credit on any channel: a counter sale names its Customer row, an online one is found by its phone; any of them may keep pieces.

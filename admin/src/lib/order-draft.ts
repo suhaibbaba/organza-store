@@ -32,8 +32,9 @@ export function toDraftLine(product: Product, variant: Variant | null): OrderDra
   };
 }
 
+// A gifted line is worth nothing to the order, exactly as the backend prices it.
 export function lineGrossCents(line: OrderDraftLine): number {
-  return multiplyCents(toCents(line.unitPrice), line.quantity);
+  return line.gift ? 0 : multiplyCents(toCents(line.unitPrice), line.quantity);
 }
 
 export function lineDiscountCents(line: OrderDraftLine): number {
@@ -73,7 +74,8 @@ export function toOrderItems(lines: readonly OrderDraftLine[]): CreateOrderItemI
     productId: line.productId,
     ...(line.variantId ? { variantId: line.variantId } : {}),
     quantity: line.quantity,
-    ...(line.discountType && line.discountValue
+    ...(line.gift ? { gift: true } : {}),
+    ...(!line.gift && line.discountType && line.discountValue
       ? { discountType: line.discountType, discountValue: line.discountValue }
       : {}),
   }));

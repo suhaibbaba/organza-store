@@ -23,6 +23,8 @@ export interface OrderDraft {
   decrementQuantity: (key: string) => void;
   removeLine: (key: string) => void;
   setLineDiscount: (key: string, type: DiscountType | null, value: string | null) => void;
+  // Gives one line away, or takes it back; a gifted line has no discount.
+  toggleLineGift: (key: string) => void;
   setOrderDiscount: (type: DiscountType | null, value: string | null) => void;
   clear: () => void;
 }
@@ -94,6 +96,13 @@ export function useOrderDraft(): OrderDraft {
     setLines((current) => current.filter((line) => line.key !== key));
   }, []);
 
+  const toggleLineGift = useCallback(
+    (key: string) => {
+      updateLine(key, (line) => ({ ...line, gift: !line.gift, discountType: null, discountValue: null }));
+    },
+    [updateLine],
+  );
+
   const setLineDiscount = useCallback(
     (key: string, type: DiscountType | null, value: string | null) => {
       // Both halves move together — the create-order schema refuses a half-set pair (isDiscountConsistent).
@@ -126,6 +135,7 @@ export function useOrderDraft(): OrderDraft {
     decrementQuantity,
     removeLine,
     setLineDiscount,
+    toggleLineGift,
     setOrderDiscount,
     clear,
   };

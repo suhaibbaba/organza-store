@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Tag, Trash2 } from "lucide-react";
+import { Gift, Tag, Trash2 } from "lucide-react";
 import { Button, IconButton, QuantityStepper, Typography } from "@store/ui";
 import { localize } from "@/lib/i18n-content";
 import { lineDiscountCents, lineTotal } from "@/lib/order-draft";
@@ -15,11 +15,13 @@ import { testSelectorFor } from "@store/shared/lib/testSelector";
 interface DraftLinesListProps {
   draft: OrderDraft;
   isGift: boolean;
+  // order.createGift: may give a single line away inside a sale.
+  canGiftLine: boolean;
   onLineDiscountClick: (key: string) => void;
 }
 
 // Each line carries its own quantity, discount and remove control; there is no separate "edit line" screen.
-export function DraftLinesList({ draft, isGift, onLineDiscountClick }: DraftLinesListProps) {
+export function DraftLinesList({ draft, isGift, canGiftLine, onLineDiscountClick }: DraftLinesListProps) {
   const t = useTranslations("orders.new.lines");
   const locale = useLocale();
   const formatMoney = useMoneyFormatter();
@@ -40,7 +42,8 @@ export function DraftLinesList({ draft, isGift, onLineDiscountClick }: DraftLine
         const name = localize(line.name, locale);
         const variantName = line.variantName ? localize(line.variantName, locale) : null;
         const label = variantName ? `${name} — ${variantName}` : name;
-        const hasDiscount = !isGift && line.discountType !== null && line.discountValue !== null;
+        const isFree = isGift || line.gift === true;
+        const hasDiscount = !isFree && line.discountType !== null && line.discountValue !== null;
         const discountCents = lineDiscountCents(line);
         // A percentage as a percentage, a flat sum in the shop's currency (from Settings).
         const appliedDiscount = hasDiscount
@@ -72,6 +75,19 @@ export function DraftLinesList({ draft, isGift, onLineDiscountClick }: DraftLine
               <Typography variant="caption" tone="muted" as="p" className="truncate">
                 {t("unitPrice", { price: formatMoney(line.unitPrice) })}
               </Typography>
+              {line.gift && !isGift && (
+                <Typography
+                  variant="caption"
+                  tone="success"
+                  weight="medium"
+                  as="p"
+                  className="inline-flex items-center gap-1"
+                  data-test-selector={testSelectorFor("order-line-gift-badge", line.key)}
+                >
+                  <Gift className="size-3.5 shrink-0" aria-hidden="true" />
+                  {t("giftBadge")}
+                </Typography>
+              )}
               {appliedDiscount && (
                 <Typography variant="caption" tone="brand" weight="medium" as="p" className="truncate">
                   {showResolvedAmount
@@ -105,7 +121,21 @@ export function DraftLinesList({ draft, isGift, onLineDiscountClick }: DraftLine
               />
 
               <div className="ms-auto flex min-w-0 items-center gap-1">
-                {!isGift && (
+                {canGiftLine && !isGift && (
+                  <Button
+                    variant={line.gift ? "ghost" : "secondary"}
+                    icon={<Gift className="size-4 shrink-0" aria-hidden="true" />}
+                    onClick={() => draft.toggleLineGift(line.key)}
+                    aria-pressed={line.gift === true}
+                    aria-label={line.gift ? t("ungiftFor", { name: label }) : t("giftFor", { name: label })}
+                    data-testid={testSelectorFor("order-line-gift", line.key)}
+                  >
+                    <Typography as="span" variant="small" tone="inherit" weight="medium" className="max-sm:sr-only">
+                      {line.gift ? t("ungift") : t("gift")}
+                    </Typography>
+                  </Button>
+                )}
+                {!isFree && (
                   // A price tag, not a percent sign: the discount may be a percentage or a flat sum.
                   <Button
                     variant={hasDiscount ? "ghost" : "secondary"}
@@ -132,7 +162,7 @@ export function DraftLinesList({ draft, isGift, onLineDiscountClick }: DraftLine
                 {t("lineTotal")}
               </Typography>
               <Typography variant="h2" weight="bold" as="span" className="tabular-nums">
-                {formatMoney(isGift ? GIFT_LINE_TOTAL : lineTotal(line))}
+                {formatMoney(isFree ? GIFT_LINE_TOTAL : lineTotal(line))}
               </Typography>
             </div>
 

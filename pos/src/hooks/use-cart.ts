@@ -29,6 +29,8 @@ export interface Cart {
   // Undo of a removal: back where it was, unless the same piece was scanned in again meanwhile.
   restoreLine: (line: CartLine, index: number) => void;
   setLineDiscount: (key: string, type: DiscountType | null, value: string | null) => void;
+  // Gives one line away, or takes it back; a gifted line has no discount.
+  toggleLineGift: (key: string) => void;
   setOrderDiscount: (type: DiscountType | null, value: string | null) => void;
   clear: () => void;
 }
@@ -146,6 +148,13 @@ export function useCart(ownerId?: string): Cart {
     [updateLine],
   );
 
+  const toggleLineGift = useCallback(
+    (key: string) => {
+      updateLine(key, (line) => ({ ...line, gift: !line.gift, discountType: null, discountValue: null }));
+    },
+    [updateLine],
+  );
+
   const setOrderDiscount = useCallback((type: DiscountType | null, value: string | null) => {
     setOrderDiscountState(type && value ? { type, value } : NO_DISCOUNT);
   }, []);
@@ -170,6 +179,7 @@ export function useCart(ownerId?: string): Cart {
     removeLine,
     restoreLine,
     setLineDiscount,
+    toggleLineGift,
     setOrderDiscount,
     clear,
   };

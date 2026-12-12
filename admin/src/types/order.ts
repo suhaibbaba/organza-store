@@ -75,6 +75,8 @@ export interface OrderDraftLine {
   quantity: number;
   discountType: DiscountType | null;
   discountValue: string | null;
+  // Given away inside the order (order.createGift): priced at 0, never discounted.
+  gift?: boolean;
 }
 
 export interface OrderDraftTotals {

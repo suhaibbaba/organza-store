@@ -19,6 +19,7 @@ export interface OrderItemDto {
   // Typed at the counter rather than picked from the catalogue (spec.md
   // "Quick sell").
   quickSold: boolean;
+  gift: boolean;
   // Role-gated (CLAUDE.md rule 19): absent entirely for Employee responses.
   unitCost?: string | null;
 }

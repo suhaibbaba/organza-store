@@ -498,7 +498,8 @@
         "unitPriceHeader": "מחיר ליחידה",
         "discountHeader": "הנחה",
         "lineTotalHeader": "סה״כ",
-        "exchanged": "{count} הוחלפו"
+        "exchanged": "{count} הוחלפו",
+        "gift": "מתנה"
       },
       "totals": {
         "subtotal": "סכום ביניים",
@@ -633,7 +634,12 @@
         "discountApplied": "הנחה {value} · ‎−{amount}",
         "discountValue": "הנחה {value}",
         "stockCap": "{count, plural, one {זה הפריט האחרון במלאי} two {אלה כל {count, number, plain} הפריטים במלאי} other {אלה כל {count, number, plain} הפריטים במלאי}}",
-        "lineTotal": "סה״כ לשורה"
+        "lineTotal": "סה״כ לשורה",
+        "giftBadge": "מתנה — ללא תשלום",
+        "gift": "מתנה",
+        "ungift": "לחייב",
+        "giftFor": "לתת את {name} במתנה",
+        "ungiftFor": "לחייב שוב על {name}"
       },
       "totals": {
         "subtotal": "סכום ביניים ({count})",

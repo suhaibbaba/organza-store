@@ -66,6 +66,8 @@ export interface PricedOrderItem {
   lineTotal: string;
   /** A line for a piece typed at the counter (quick sell); absent on ordinary lines. */
   quickSold?: boolean;
+  /** Given away: priced at zero, unitCost kept. */
+  gift?: boolean;
 }
 
 /** What the caller typed for a quick-sold line: a name, a price, a "which one". */

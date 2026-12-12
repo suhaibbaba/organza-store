@@ -36,6 +36,7 @@ function serializeItem(item: AnyRecord, role: Role) {
     returnedQuantity: item.returnedQuantity,
     exchangedQuantity: item.exchangedQuantity ?? 0,
     quickSold: item.quickSold ?? false,
+    gift: item.gift ?? false,
     thumbnailUrl: lineThumbnail(item),
     handedOverAt: item.handedOverAt ?? null,
     handedOverBy: item.handedOverBy ? { id: item.handedOverBy.id, name: item.handedOverBy.name } : null,

@@ -771,6 +771,9 @@ model OrderItem {
   // A quick-sold line, snapshotted so it still says so after its product is completed or removed.
   quickSold Boolean @default(false)
 
+  // Given away: priced at 0 with unitCost kept; reported as a gift, never as a sale (whole GIFT orders set it on every line).
+  gift Boolean @default(false)
+
   // Item-level discount, applied to this line before the order-level one.
   discountType   DiscountType?
   discountValue  Decimal?      @db.Decimal(10, 2)
