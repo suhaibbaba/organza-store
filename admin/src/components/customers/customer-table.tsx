@@ -6,7 +6,7 @@ import { PAGE_SIZE_OPTIONS } from "@store/shared/constants/pagination";
 import { SELECTABLE } from "@store/shared/lib/nativeGestures";
 import type { Pagination } from "@store/shared/types/common";
 import { useMoneyFormatter } from "@/hooks/use-money-formatter";
-import { Link } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import type { CustomerSummary } from "@/types/customer";
 
@@ -19,7 +19,7 @@ interface CustomerTableProps {
   onPageSizeChange: (pageSize: number) => void;
 }
 
-// Rows are `customers-row-<id>`; what they owe is the figure the shop opens this page for.
+// Rows and cards open the customer; what they owe is the figure the shop opens this page for.
 export function CustomerTable({
   customers,
   meta,
@@ -31,6 +31,7 @@ export function CustomerTable({
   const t = useTranslations("customers");
   const locale = useLocale();
   const formatMoney = useMoneyFormatter();
+  const router = useRouter();
 
   const columns: Column<CustomerSummary>[] = [
     {
@@ -41,12 +42,9 @@ export function CustomerTable({
       className: "min-w-[12rem] [--cell-max:22rem]",
       render: (customer) => (
         <div className="flex min-w-0 flex-col items-start gap-0.5">
-          <Link
-            href={`/customers/${customer.id}`}
-            className="rounded-control text-value font-medium text-ink transition-colors hover:text-primary-700 focus-link"
-          >
+          <Typography variant="body" weight="medium" as="span" className="text-value text-ink">
             {customer.name}
-          </Link>
+          </Typography>
           <Typography variant="small" tone="muted" as="span" dir="ltr" className="tabular-nums" {...SELECTABLE}>
             {customer.phone}
           </Typography>
@@ -114,6 +112,8 @@ export function CustomerTable({
       columns={columns}
       rows={customers}
       rowKey={(customer) => customer.id}
+      onRowClick={(customer) => router.push(`/customers/${customer.id}`)}
+      rowLabel={(customer) => customer.name}
       isRefreshing={isRefreshing}
       sort={sort}
       {...(meta && {

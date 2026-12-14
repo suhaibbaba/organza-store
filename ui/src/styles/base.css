@@ -556,3 +556,9 @@ body {
 [data-radix-select-viewport]::-webkit-scrollbar {
   display: block !important;
 }
+
+/* A mobile card's label reads as "label: value". */
+[data-part="table-card-label"]::after {
+  content: ":";
+  padding-inline-start: 0.25rem;
+}

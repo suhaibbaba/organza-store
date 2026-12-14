@@ -2749,7 +2749,7 @@
       "kept": "قطع محفوظة",
       "lastOrder": "آخر طلب",
       "orders": "الطلبات",
-      "balance": "عليه",
+      "balance": "المستحق",
       "keptCount": "{count, plural, zero {لا قطع محفوظة} one {قطعة محفوظة} two {قطعتان محفوظتان} few {{count, number, plain} قطع محفوظة} many {{count, number, plain} قطعة محفوظة} other {{count, number, plain} قطعة محفوظة}}",
       "nothingOwed": "لا شيء عليه"
     },
@@ -2804,7 +2804,7 @@
       "alreadyOwes": "عليه من قبل {amount}"
     },
     "detail": {
-      "balance": "عليه",
+      "balance": "المستحق",
       "openOrders": "مبيعات غير مسدّدة",
       "keptPieces": "محفوظ في المحل",
       "orderCount": "الطلبات",
