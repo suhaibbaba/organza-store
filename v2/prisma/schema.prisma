@@ -328,7 +328,7 @@ model Membership {
   @@index([roleId])
 }
 
-// Which branches a member may work in. OPEN QUESTION: does "no rows" mean every branch?
+// Which branches a member may work in. Everyone but the fixed admin role needs at least one row.
 model MembershipBranch {
   membershipId String     @db.Uuid
   membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
@@ -520,7 +520,6 @@ model Counter {
 // ─────────────────────────────────────────────────────────────────────────────
 // 4. CATALOGUE — ONE sellable thing: the Variant. A "simple" product is a product with a
 //    single default variant, so stock, SKU, barcode and order lines have one shape, not two.
-//    `rev` is bumped by a trigger on every write; the offline client asks "everything after rev N".
 // ─────────────────────────────────────────────────────────────────────────────
 
 model Category {
@@ -536,13 +535,11 @@ model Category {
 
   isFavorite Boolean   @default(false)
   deletedAt  DateTime?
-  rev        BigInt    @default(autoincrement())
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([shopId, slug])
-  @@index([shopId, rev])
   @@index([parentId])
 }
 
@@ -591,14 +588,11 @@ model Product {
 
   createdById String?     @db.Uuid
   createdBy   Membership? @relation("ProductCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-
-  rev       BigInt   @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
   @@unique([shopId, number])
   @@unique([shopId, slug])
-  @@index([shopId, rev])
   @@index([shopId, categoryId])
   @@index([shopId, isActive, deletedAt])
   @@index([shopId, quickSoldAt])
@@ -633,14 +627,11 @@ model Variant {
   stockLevels    StockLevel[]
   stockMovements StockMovement[]
   orderItems     OrderItem[]
-
-  rev       BigInt   @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   @@unique([productId, number])
   @@unique([shopId, sku])
-  @@index([shopId, rev])
 }
 
 enum BarcodeSource {
@@ -663,14 +654,11 @@ model Barcode {
   product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   // The code the piece uses today. The minted one stays as a row, so switching back restores it.
-  isCurrent Boolean @default(true)
-
-  rev       BigInt   @default(autoincrement())
+  isCurrent Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([shopId, code])
-  @@index([shopId, rev])
   @@index([variantId])
   @@index([productId])
 }
@@ -681,15 +669,12 @@ model VariantType {
   name   Json
   slug   String
 
-  values   VariantOptionValue[]
-  products ProductVariantType[]
-
-  rev       BigInt   @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  values    VariantOptionValue[]
+  products  ProductVariantType[]
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
 
   @@unique([shopId, slug])
-  @@index([shopId, rev])
 }
 
 model VariantOptionValue {
@@ -704,13 +689,10 @@ model VariantOptionValue {
 
   variantValues VariantValue[]
   productNotes  ProductOptionValueNote[]
-
-  rev       BigInt   @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
 
   @@unique([variantTypeId, key])
-  @@index([shopId, rev])
 }
 
 model ProductVariantType {
@@ -799,18 +781,15 @@ enum StockMovementReason {
 }
 
 model StockLevel {
-  branchId  String  @db.Uuid
-  branch    Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
-  variantId String  @db.Uuid
-  variant   Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  shopId    String  @db.Uuid
-  quantity  Int     @default(0)
-
-  rev       BigInt   @default(autoincrement())
+  branchId  String   @db.Uuid
+  branch    Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  variantId String   @db.Uuid
+  variant   Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  shopId    String   @db.Uuid
+  quantity  Int      @default(0)
   updatedAt DateTime @updatedAt
 
   @@id([branchId, variantId])
-  @@index([shopId, rev])
   @@index([variantId])
 }
 
@@ -864,13 +843,10 @@ model Customer {
 
   createdById String?     @db.Uuid
   createdBy   Membership? @relation("CustomerCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-
-  rev       BigInt   @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
   @@unique([shopId, phoneKey])
-  @@index([shopId, rev])
   @@index([shopId, name])
 }
 
@@ -922,9 +898,9 @@ enum DiscountType {
 model Order {
   id       String @id @default(uuid(7)) @db.Uuid
   shopId   String @db.Uuid
-  // From Counter(shopId, "order"), given by the server — also to an order that was taken offline.
+  // From Counter(shopId, "order").
   number   Int
-  // Minted on the device that took the sale; a retried upload can never file it twice.
+  // Minted by the app before sending; a retried request can never file the sale twice.
   clientId String @db.Uuid
 
   branchId   String    @db.Uuid
@@ -969,10 +945,6 @@ model Order {
   exchangeSettlement ExchangeSettlement?
 
   stockDeductedAt DateTime?
-  // When the sale really happened; differs from createdAt for an order uploaded after an outage.
-  occurredAt      DateTime  @default(now())
-  // Set when the upload met a conflict (piece already sold, price changed) and needs a human look.
-  needsReviewAt   DateTime?
   deletedAt       DateTime?
 
   items          OrderItem[]
@@ -986,12 +958,11 @@ model Order {
 
   @@unique([shopId, number])
   @@unique([shopId, clientId])
-  @@index([shopId, occurredAt])
+  @@index([shopId, createdAt])
   @@index([shopId, status])
   @@index([shopId, channel])
   @@index([shopId, paymentStatus])
-  @@index([shopId, needsReviewAt])
-  @@index([branchId, occurredAt])
+  @@index([branchId, createdAt])
   @@index([customerId])
   @@index([createdById])
   @@index([exchangeOfOrderId])
@@ -1059,7 +1030,7 @@ enum MoneyMovementKind {
 model MoneyMovement {
   id       String @id @default(uuid(7)) @db.Uuid
   shopId   String @db.Uuid
-  // Minted where the movement was recorded; makes an offline payment safe to upload twice.
+  // Minted by the app before sending; a retried request can never record the payment twice.
   clientId String @db.Uuid
 
   branchId   String    @db.Uuid
