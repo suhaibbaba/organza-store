@@ -1,0 +1,1399 @@
+// Store Management v2 — DRAFT data model (multi-tenant SaaS). Not wired to any app yet.
+// Decisions and open questions: v2/docs/database.md
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pg_trgm]
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 1. PLATFORM — owned by the system's operator, never by a shop. No shopId, no RLS.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ShopStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+model Plan {
+  id       String   @id @default(uuid(7)) @db.Uuid
+  key      String   @unique
+  name     Json
+  price    Decimal  @db.Decimal(14, 3)
+  currency String
+  // Hard limits (maxBranches, maxMembers, maxProducts) — one Zod schema validates the shape.
+  limits   Json
+  // Feature keys this plan unlocks; checked by @RequireFeature.
+  features String[]
+  isActive Boolean  @default(true)
+
+  subscriptions Subscription[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Shop {
+  id     String     @id @default(uuid(7)) @db.Uuid
+  slug   String     @unique
+  name   Json
+  status ShopStatus @default(ACTIVE)
+
+  subscription Subscription?
+  domains      ShopDomain[]
+  setting      ShopSetting?
+  branches     Branch[]
+  registers    Register[]
+  memberships  Membership[]
+  roles        Role[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Subscription {
+  shopId String @id @db.Uuid
+  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  planId String @db.Uuid
+  plan   Plan   @relation(fields: [planId], references: [id])
+
+  status           SubscriptionStatus @default(TRIALING)
+  trialEndsAt      DateTime?
+  currentPeriodEnd DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([planId])
+  @@index([status])
+}
+
+model ShopDomain {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  shopId    String  @db.Uuid
+  shop      Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  host      String  @unique
+  isPrimary Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([shopId])
+}
+
+// scope = "platform" or a shop id: essential data is created once per scope, never re-upserted.
+model BootstrapRecord {
+  scope     String
+  key       String
+  appliedAt DateTime @default(now())
+
+  @@id([scope, key])
+}
+
+enum BackupRunStatus {
+  SUCCEEDED
+  FAILED
+}
+
+model BackupRun {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  status        BackupRunStatus
+  startedAt     DateTime
+  finishedAt    DateTime        @default(now())
+  destination   String?
+  databaseBytes BigInt?
+  imageCount    Int?
+  imageBytes    BigInt?
+  failedStage   String?
+  error         String?
+
+  @@index([status, finishedAt])
+  @@index([finishedAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. IDENTITY — a User is a person (global); a Membership is that person in ONE shop.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id              String  @id @default(uuid(7)) @db.Uuid
+  name            String
+  email           String  @unique
+  emailVerified   Boolean @default(false)
+  image           String?
+  locale          String?
+  // The operator's own staff; grants nothing inside a shop by itself.
+  isPlatformAdmin Boolean @default(false)
+
+  accounts            Account[]
+  sessions            Session[]
+  passkeys            Passkey[]
+  passwordSetupTokens PasswordSetupToken[]
+  memberships         Membership[]
+  auditLogs           AuditLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("user")
+}
+
+model Session {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  userId       String   @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token        String   @unique
+  expiresAt    DateTime
+  ipAddress    String?
+  userAgent    String?
+  // Which shop this session is acting in; every tenant query is scoped to it.
+  activeShopId String?  @db.Uuid
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  userId                String    @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId             String
+  providerId            String
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Passkey {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  name         String?
+  publicKey    String
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  createdAt    DateTime? @default(now())
+  aaguid       String?
+
+  @@index([userId])
+  @@index([credentialID])
+  @@map("passkey")
+}
+
+enum PasswordSetupPurpose {
+  SET
+  RESET
+}
+
+model PasswordSetupToken {
+  id        String               @id @default(uuid(7)) @db.Uuid
+  userId    String               @db.Uuid
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String               @unique
+  purpose   PasswordSetupPurpose
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime             @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// Roles are rows, not an enum: each shop gets the three shipped roles and may add its own.
+model Role {
+  id       String  @id @default(uuid(7)) @db.Uuid
+  shopId   String  @db.Uuid
+  shop     Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  key      String
+  name     Json
+  // Shipped with the system (admin / manager / employee); cannot be deleted.
+  isSystem Boolean @default(false)
+  // The admin role: holds every action always, its grants can never be edited.
+  isFixed  Boolean @default(false)
+
+  permissions RolePermission[]
+  memberships Membership[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, key])
+}
+
+// A missing row means "as shipped", never "no".
+model RolePermission {
+  roleId  String  @db.Uuid
+  role    Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  action  String
+  granted Boolean
+  shopId  String  @db.Uuid
+
+  updatedById String?     @db.Uuid
+  updatedBy   Membership? @relation("RolePermissionUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([roleId, action])
+  @@index([shopId])
+}
+
+model Membership {
+  id     String @id @default(uuid(7)) @db.Uuid
+  shopId String @db.Uuid
+  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId String @db.Uuid
+  role   Role   @relation(fields: [roleId], references: [id])
+
+  // Stored as entered (E.164). The *Key column is the national number with +970/+972
+  // collapsed, so the dual-prefix uniqueness rule is one database index instead of two lookups.
+  phone       String
+  phoneKey    String
+  whatsapp    String?
+  whatsappKey String?
+  // SENSITIVE: Admin only; never returned to anyone else.
+  idNumber    String?
+  isActive    Boolean @default(true)
+
+  branches          MembershipBranch[]
+  posPasscode       PosPasscode?
+  posDevices        PosDeviceMember[]
+  pushSubscriptions PushSubscription[]
+
+  updatedRolePermissions  RolePermission[]  @relation("RolePermissionUpdatedBy")
+  createdProducts         Product[]         @relation("ProductCreatedBy")
+  createdOrders           Order[]           @relation("OrderCreatedBy")
+  handedOverItems         OrderItem[]       @relation("OrderItemHandedOverBy")
+  stockMovements          StockMovement[]   @relation("StockMovementCreatedBy")
+  moneyMovements          MoneyMovement[]   @relation("MoneyMovementCreatedBy")
+  createdCustomers        Customer[]        @relation("CustomerCreatedBy")
+  createdSuppliers        Supplier[]        @relation("SupplierCreatedBy")
+  createdSupplierInvoices SupplierInvoice[] @relation("SupplierInvoiceCreatedBy")
+  createdExpenses         Expense[]         @relation("ExpenseCreatedBy")
+  openedCashSessions      CashSession[]     @relation("CashSessionOpenedBy")
+  closedCashSessions      CashSession[]     @relation("CashSessionClosedBy")
+  resolvedCashFollowUps   CashSession[]     @relation("CashSessionFollowUpBy")
+  requestedChanges        ChangeRequest[]   @relation("ChangeRequestRequestedBy")
+  decidedChanges          ChangeRequest[]   @relation("ChangeRequestDecidedBy")
+  auditLogs               AuditLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, userId])
+  @@unique([shopId, phoneKey])
+  @@unique([shopId, whatsappKey])
+  @@index([roleId])
+}
+
+// Which branches a member may work in. OPEN QUESTION: does "no rows" mean every branch?
+model MembershipBranch {
+  membershipId String     @db.Uuid
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  branchId     String     @db.Uuid
+  branch       Branch     @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  shopId       String     @db.Uuid
+
+  @@id([membershipId, branchId])
+  @@index([branchId])
+  @@index([shopId])
+}
+
+model PushSubscription {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  shopId       String     @db.Uuid
+  membershipId String     @db.Uuid
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  endpoint  String  @unique
+  p256dh    String
+  auth      String
+  locale    String?
+  userAgent String?
+
+  lastAttemptAt DateTime?
+  lastSuccessAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([membershipId])
+  @@index([shopId])
+}
+
+// A tablet that somebody joined with a password sign-in; the passcode only ever reopens it.
+model PosDevice {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  shopId     String    @db.Uuid
+  registerId String?   @db.Uuid
+  register   Register? @relation(fields: [registerId], references: [id], onDelete: SetNull)
+  secretHash String    @unique
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+
+  members PosDeviceMember[]
+
+  @@index([shopId])
+  @@index([registerId])
+}
+
+model PosDeviceMember {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  shopId       String     @db.Uuid
+  deviceId     String     @db.Uuid
+  device       PosDevice  @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  membershipId String     @db.Uuid
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  failedAttempts Int       @default(0)
+  lockedAt       DateTime?
+  lastUnlockedAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@unique([deviceId, membershipId])
+  @@index([membershipId])
+  @@index([shopId])
+}
+
+model PosPasscode {
+  membershipId String     @id @db.Uuid
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  shopId       String     @db.Uuid
+  hash         String
+  updatedAt    DateTime   @updatedAt
+
+  @@index([shopId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 3. SHOP STRUCTURE — shop → branches → registers, plus the shop's settings.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Branch {
+  id       String  @id @default(uuid(7)) @db.Uuid
+  shopId   String  @db.Uuid
+  shop     Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  key      String
+  name     Json
+  address  String?
+  phone    String?
+  isActive Boolean @default(true)
+
+  registers      Register[]
+  members        MembershipBranch[]
+  stockLevels    StockLevel[]
+  stockMovements StockMovement[]
+  moneyMovements MoneyMovement[]
+  orders         Order[]
+  expenses       Expense[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, key])
+}
+
+// One till = one cash drawer. Cash sessions and drawer money belong to a register.
+model Register {
+  id       String  @id @default(uuid(7)) @db.Uuid
+  shopId   String  @db.Uuid
+  shop     Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  branchId String  @db.Uuid
+  branch   Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  key      String
+  name     Json
+  isActive Boolean @default(true)
+
+  devices        PosDevice[]
+  cashSessions   CashSession[]
+  orders         Order[]
+  moneyMovements MoneyMovement[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([branchId, key])
+  @@index([shopId])
+}
+
+enum LabelPrintMode {
+  THERMAL
+  A4_GRID
+}
+
+enum SaleNotificationMode {
+  EVERY_SALE
+  ABOVE_AMOUNT
+  PERIODIC_SUMMARY
+}
+
+model ShopSetting {
+  shopId String @id @db.Uuid
+  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  defaultLanguage    String   @default("ar")
+  supportedLanguages String[] @default(["ar", "en"])
+  currency           String   @default("ILS")
+  // IANA zone; decides what "today" is for cash sessions and reports.
+  timezone           String   @default("Asia/Hebron")
+  defaultCountryCode String   @default("+970")
+  lowStockThreshold  Int      @default(3)
+  // Frozen into each SKU at creation; changing it never rewrites an existing SKU.
+  skuPrefix          String
+  logoKey            String?
+  faviconKey         String?
+
+  labelPrintMode          LabelPrintMode @default(THERMAL)
+  labelWidthMm            Float          @default(50)
+  labelHeightMm           Float          @default(30)
+  labelColumns            Int            @default(3)
+  labelRows               Int            @default(8)
+  labelPageMarginTopMm    Float          @default(10)
+  labelPageMarginRightMm  Float          @default(8)
+  labelPageMarginBottomMm Float          @default(10)
+  labelPageMarginLeftMm   Float          @default(8)
+  labelGapXMm             Float          @default(3)
+  labelGapYMm             Float          @default(3)
+
+  saleNotificationsEnabled  Boolean              @default(true)
+  saleNotificationMode      SaleNotificationMode @default(EVERY_SALE)
+  saleNotificationMinAmount Decimal              @default(0) @db.Decimal(14, 3)
+
+  posAutoLockMinutes   Int      @default(5)
+  defaultMarginPercent Decimal? @db.Decimal(5, 2)
+
+  updatedAt DateTime @updatedAt
+}
+
+// Per-shop running numbers (product, order). Incremented under a row lock, so two shops
+// both have an order #1 and neither has a gap caused by the other.
+model Counter {
+  shopId String @db.Uuid
+  key    String
+  value  Int    @default(0)
+
+  @@id([shopId, key])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 4. CATALOGUE — ONE sellable thing: the Variant. A "simple" product is a product with a
+//    single default variant, so stock, SKU, barcode and order lines have one shape, not two.
+//    `rev` is bumped by a trigger on every write; the offline client asks "everything after rev N".
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Category {
+  id     String @id @default(uuid(7)) @db.Uuid
+  shopId String @db.Uuid
+  name   Json
+  slug   String
+
+  parentId String?    @db.Uuid
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryTree")
+  products Product[]
+
+  isFavorite Boolean   @default(false)
+  deletedAt  DateTime?
+  rev        BigInt    @default(autoincrement())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, slug])
+  @@index([shopId, rev])
+  @@index([parentId])
+}
+
+model Product {
+  id     String @id @default(uuid(7)) @db.Uuid
+  shopId String @db.Uuid
+  // From Counter(shopId, "product"); the <productNumber> of the SKU.
+  number Int
+
+  name        Json
+  slug        String
+  description Json?
+  searchText  String @default("")
+
+  // Null ONLY for a quick-sold product awaiting completion.
+  categoryId String?   @db.Uuid
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  basePrice      Decimal  @db.Decimal(14, 3)
+  compareAtPrice Decimal? @db.Decimal(14, 3)
+  // SENSITIVE: Admin only. Absent, not zero, when unknown.
+  cost           Decimal? @db.Decimal(14, 3)
+
+  // false = the single default variant is an implementation detail the UI never shows.
+  hasVariants Boolean @default(false)
+
+  isActive      Boolean   @default(true)
+  deletedAt     DateTime?
+  trackLowStock Boolean   @default(false)
+
+  isNumbered           Boolean @default(false)
+  pointTextColor       String?
+  pointBackgroundColor String?
+  markedImage          Json?
+
+  quickSoldAt     DateTime?
+  completedAt     DateTime?
+  oneOffAt        DateTime?
+  labelsPrintedAt DateTime?
+
+  variants         Variant[]
+  barcodes         Barcode[]
+  images           ProductImage[]
+  variantTypes     ProductVariantType[]
+  optionValueNotes ProductOptionValueNote[]
+
+  createdById String?     @db.Uuid
+  createdBy   Membership? @relation("ProductCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  rev       BigInt   @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, number])
+  @@unique([shopId, slug])
+  @@index([shopId, rev])
+  @@index([shopId, categoryId])
+  @@index([shopId, isActive, deletedAt])
+  @@index([shopId, quickSoldAt])
+  @@index([shopId, labelsPrintedAt])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model Variant {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  shopId    String  @db.Uuid
+  productId String  @db.Uuid
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // 0 for the default variant of a simple product.
+  number    Int
+  isDefault Boolean @default(false)
+  name      Json
+  // Frozen at creation: <prefix>-<product> or <prefix>-<product>-<variant>.
+  sku       String
+
+  // Null => inherit from the product, resolved at read time (never copied down).
+  priceOverride Decimal? @db.Decimal(14, 3)
+  cost          Decimal? @db.Decimal(14, 3)
+
+  imageX   Float?
+  imageY   Float?
+  isActive Boolean @default(true)
+
+  barcodes       Barcode[]
+  images         ProductImage[]
+  values         VariantValue[]
+  stockLevels    StockLevel[]
+  stockMovements StockMovement[]
+  orderItems     OrderItem[]
+
+  rev       BigInt   @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([productId, number])
+  @@unique([shopId, sku])
+  @@index([shopId, rev])
+}
+
+enum BarcodeSource {
+  GENERATED
+  SUPPLIER
+}
+
+// Every scannable code in a shop, in ONE table, so uniqueness is one index.
+// Exactly one of variantId / productId is set (CHECK constraint in the migration):
+// a code on the PRODUCT is a shared supplier code and opens the variant picker.
+model Barcode {
+  id     String        @id @default(uuid(7)) @db.Uuid
+  shopId String        @db.Uuid
+  code   String
+  source BarcodeSource
+
+  variantId String?  @db.Uuid
+  variant   Variant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  productId String?  @db.Uuid
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // The code the piece uses today. The minted one stays as a row, so switching back restores it.
+  isCurrent Boolean @default(true)
+
+  rev       BigInt   @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, code])
+  @@index([shopId, rev])
+  @@index([variantId])
+  @@index([productId])
+}
+
+model VariantType {
+  id     String @id @default(uuid(7)) @db.Uuid
+  shopId String @db.Uuid
+  name   Json
+  slug   String
+
+  values   VariantOptionValue[]
+  products ProductVariantType[]
+
+  rev       BigInt   @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, slug])
+  @@index([shopId, rev])
+}
+
+model VariantOptionValue {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  shopId        String      @db.Uuid
+  variantTypeId String      @db.Uuid
+  variantType   VariantType @relation(fields: [variantTypeId], references: [id], onDelete: Cascade)
+
+  value     Json
+  key       String
+  sortOrder Int    @default(0)
+
+  variantValues VariantValue[]
+  productNotes  ProductOptionValueNote[]
+
+  rev       BigInt   @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([variantTypeId, key])
+  @@index([shopId, rev])
+}
+
+model ProductVariantType {
+  productId     String      @db.Uuid
+  variantTypeId String      @db.Uuid
+  shopId        String      @db.Uuid
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantType   VariantType @relation(fields: [variantTypeId], references: [id])
+
+  @@id([productId, variantTypeId])
+  @@index([shopId])
+}
+
+model ProductOptionValueNote {
+  productId     String             @db.Uuid
+  optionValueId String             @db.Uuid
+  shopId        String             @db.Uuid
+  product       Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  optionValue   VariantOptionValue @relation(fields: [optionValueId], references: [id], onDelete: Cascade)
+  note          Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([productId, optionValueId])
+  @@index([optionValueId])
+  @@index([shopId])
+}
+
+// A reference to the option value, never copied text: renaming a value propagates by itself.
+model VariantValue {
+  variantId     String             @db.Uuid
+  optionValueId String             @db.Uuid
+  shopId        String             @db.Uuid
+  variant       Variant            @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  optionValue   VariantOptionValue @relation(fields: [optionValueId], references: [id])
+
+  @@id([variantId, optionValueId])
+  @@index([optionValueId])
+  @@index([shopId])
+}
+
+// Object-storage KEYS, not URLs: the URL is built at read time, so the bucket can move.
+model ProductImage {
+  id     String @id @default(uuid(7)) @db.Uuid
+  shopId String @db.Uuid
+
+  key          String
+  mediumKey    String
+  thumbnailKey String
+  // The untouched upload; every size is cut from it, so a different crop can be made later.
+  originalKey  String?
+  edit         Json?
+
+  sortOrder  Int     @default(0)
+  isPrimary  Boolean @default(false)
+  brightness Float?
+
+  productId String?  @db.Uuid
+  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?  @db.Uuid
+  variant   Variant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+  @@index([variantId])
+  @@index([shopId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 5. INVENTORY — one ledger. Every change in stock, whatever caused it, is a StockMovement;
+//    StockLevel is the running total, written in the same transaction as the movement.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum StockMovementReason {
+  OPENING
+  SALE
+  SALE_REVERSAL
+  RETURN
+  EXCHANGE_IN
+  EXCHANGE_OUT
+  MANUAL_ADJUSTMENT
+  TRANSFER_OUT
+  TRANSFER_IN
+}
+
+model StockLevel {
+  branchId  String  @db.Uuid
+  branch    Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  variantId String  @db.Uuid
+  variant   Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  shopId    String  @db.Uuid
+  quantity  Int     @default(0)
+
+  rev       BigInt   @default(autoincrement())
+  updatedAt DateTime @updatedAt
+
+  @@id([branchId, variantId])
+  @@index([shopId, rev])
+  @@index([variantId])
+}
+
+model StockMovement {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  shopId    String  @db.Uuid
+  branchId  String  @db.Uuid
+  branch    Branch  @relation(fields: [branchId], references: [id])
+  variantId String  @db.Uuid
+  variant   Variant @relation(fields: [variantId], references: [id])
+
+  // Signed: negative leaves the shelf, positive comes back.
+  quantity     Int
+  balanceAfter Int
+  reason       StockMovementReason
+
+  orderItemId String?    @db.Uuid
+  orderItem   OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  // Ties the OUT and IN halves of one branch-to-branch transfer together.
+  transferId  String?    @db.Uuid
+  note        String?
+
+  createdById String?     @db.Uuid
+  createdBy   Membership? @relation("StockMovementCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime    @default(now())
+
+  @@index([shopId, variantId, createdAt])
+  @@index([branchId, createdAt])
+  @@index([orderItemId])
+  @@index([transferId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 6. SALES
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Customer {
+  id     String @id @default(uuid(7)) @db.Uuid
+  shopId String @db.Uuid
+
+  name      String
+  phone     String
+  phoneKey  String
+  whatsapp  String?
+  address   String?
+  latitude  Float?
+  longitude Float?
+  note      String?
+
+  orders Order[]
+
+  createdById String?     @db.Uuid
+  createdBy   Membership? @relation("CustomerCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  rev       BigInt   @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, phoneKey])
+  @@index([shopId, rev])
+  @@index([shopId, name])
+}
+
+enum OrderChannel {
+  STORE
+  WHATSAPP
+  WEBSITE
+}
+
+enum OrderType {
+  SALE
+  GIFT
+}
+
+enum OrderStatus {
+  NEW
+  PREPARING
+  HANDED_TO_COURIER
+  COMPLETED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentMethod {
+  CASH
+  EXCHANGE
+}
+
+enum ExchangeSettlement {
+  EVEN
+  PAID
+  DEBT
+  WAIVED
+  REFUNDED
+  KEPT
+}
+
+enum PaymentStatus {
+  PENDING_COLLECTION
+  COLLECTED
+  ON_CREDIT
+}
+
+enum DiscountType {
+  PERCENT
+  AMOUNT
+}
+
+model Order {
+  id       String @id @default(uuid(7)) @db.Uuid
+  shopId   String @db.Uuid
+  // From Counter(shopId, "order"), given by the server — also to an order that was taken offline.
+  number   Int
+  // Minted on the device that took the sale; a retried upload can never file it twice.
+  clientId String @db.Uuid
+
+  branchId   String    @db.Uuid
+  branch     Branch    @relation(fields: [branchId], references: [id])
+  registerId String?   @db.Uuid
+  register   Register? @relation(fields: [registerId], references: [id], onDelete: SetNull)
+
+  channel       OrderChannel
+  type          OrderType     @default(SALE)
+  status        OrderStatus   @default(NEW)
+  paymentStatus PaymentStatus @default(PENDING_COLLECTION)
+  collectedAt   DateTime?
+
+  customerId        String?   @db.Uuid
+  customer          Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  // Snapshot of who it was for at the time; survives a later edit of the Customer row.
+  customerName      String?
+  customerPhone     String?
+  customerWhatsapp  String?
+  customerAddress   String?
+  customerLatitude  Float?
+  customerLongitude Float?
+  note              String?
+
+  subtotal       Decimal       @db.Decimal(14, 3)
+  discountType   DiscountType?
+  discountValue  Decimal?      @db.Decimal(14, 3)
+  discountAmount Decimal       @default(0) @db.Decimal(14, 3)
+  total          Decimal       @db.Decimal(14, 3)
+
+  onCredit   Boolean @default(false)
+  // Running total of this order's MoneyMovements, written in the same transaction.
+  paidAmount Decimal @default(0) @db.Decimal(14, 3)
+
+  hasQuickSale Boolean @default(false)
+
+  exchangeOfOrderId  String?             @db.Uuid
+  exchangeOf         Order?              @relation("OrderExchange", fields: [exchangeOfOrderId], references: [id], onDelete: Restrict)
+  exchanges          Order[]             @relation("OrderExchange")
+  exchangeCredit     Decimal             @default(0) @db.Decimal(14, 3)
+  exchangeKept       Decimal             @default(0) @db.Decimal(14, 3)
+  exchangeSettlement ExchangeSettlement?
+
+  stockDeductedAt DateTime?
+  // When the sale really happened; differs from createdAt for an order uploaded after an outage.
+  occurredAt      DateTime  @default(now())
+  // Set when the upload met a conflict (piece already sold, price changed) and needs a human look.
+  needsReviewAt   DateTime?
+  deletedAt       DateTime?
+
+  items          OrderItem[]
+  moneyMovements MoneyMovement[]
+
+  createdById String     @db.Uuid
+  createdBy   Membership @relation("OrderCreatedBy", fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, number])
+  @@unique([shopId, clientId])
+  @@index([shopId, occurredAt])
+  @@index([shopId, status])
+  @@index([shopId, channel])
+  @@index([shopId, paymentStatus])
+  @@index([shopId, needsReviewAt])
+  @@index([branchId, occurredAt])
+  @@index([customerId])
+  @@index([createdById])
+  @@index([exchangeOfOrderId])
+}
+
+// A line is a snapshot: name, SKU, price and cost as they were, so editing or deleting the
+// product afterwards never rewrites a past sale.
+model OrderItem {
+  id      String @id @default(uuid(7)) @db.Uuid
+  shopId  String @db.Uuid
+  orderId String @db.Uuid
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  variantId String?  @db.Uuid
+  variant   Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  name        Json
+  variantName Json?
+  sku         String?
+  unitPrice   Decimal  @db.Decimal(14, 3)
+  // SENSITIVE: Admin only.
+  unitCost    Decimal? @db.Decimal(14, 3)
+  quantity    Int
+
+  quickSold Boolean @default(false)
+  gift      Boolean @default(false)
+
+  discountType   DiscountType?
+  discountValue  Decimal?      @db.Decimal(14, 3)
+  discountAmount Decimal       @default(0) @db.Decimal(14, 3)
+  lineTotal      Decimal       @db.Decimal(14, 3)
+
+  returnedQuantity  Int @default(0)
+  exchangedQuantity Int @default(0)
+
+  handedOverAt   DateTime?
+  handedOverById String?     @db.Uuid
+  handedOverBy   Membership? @relation("OrderItemHandedOverBy", fields: [handedOverById], references: [id], onDelete: SetNull)
+
+  stockMovements StockMovement[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([variantId])
+  @@index([shopId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 7. MONEY — one ledger. A customer's payment, a refund, an expense, a supplier payment and
+//    cash taken out of the drawer are all MoneyMovements; the drawer, credit balances and
+//    reports read this one table.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum MoneyMovementKind {
+  ORDER_PAYMENT
+  ORDER_REFUND
+  EXPENSE
+  SUPPLIER_PAYMENT
+  DRAWER_DEPOSIT
+  DRAWER_WITHDRAWAL
+}
+
+model MoneyMovement {
+  id       String @id @default(uuid(7)) @db.Uuid
+  shopId   String @db.Uuid
+  // Minted where the movement was recorded; makes an offline payment safe to upload twice.
+  clientId String @db.Uuid
+
+  branchId   String    @db.Uuid
+  branch     Branch    @relation(fields: [branchId], references: [id])
+  registerId String?   @db.Uuid
+  register   Register? @relation(fields: [registerId], references: [id], onDelete: SetNull)
+
+  kind     MoneyMovementKind
+  method   PaymentMethod     @default(CASH)
+  // Signed: positive is money coming in to the shop, negative is money going out.
+  amount   Decimal           @db.Decimal(14, 3)
+  // True when it physically passed through the cash drawer.
+  inDrawer Boolean
+
+  // What it was for. At most one is set (CHECK constraint in the migration).
+  orderId           String?          @db.Uuid
+  order             Order?           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  expenseId         String?          @db.Uuid
+  expense           Expense?         @relation(fields: [expenseId], references: [id], onDelete: Restrict)
+  supplierInvoiceId String?          @db.Uuid
+  supplierInvoice   SupplierInvoice? @relation(fields: [supplierInvoiceId], references: [id], onDelete: Restrict)
+
+  // The drawer day it fell into, when it went through a drawer.
+  cashSessionId String?      @db.Uuid
+  cashSession   CashSession? @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
+
+  occurredAt DateTime @default(now())
+  note       String?
+
+  createdById String     @db.Uuid
+  createdBy   Membership @relation("MoneyMovementCreatedBy", fields: [createdById], references: [id])
+  createdAt   DateTime   @default(now())
+
+  @@unique([shopId, clientId])
+  @@index([shopId, occurredAt])
+  @@index([shopId, kind, occurredAt])
+  @@index([orderId])
+  @@index([expenseId])
+  @@index([supplierInvoiceId])
+  @@index([cashSessionId])
+  @@index([registerId, occurredAt])
+}
+
+enum CashSessionStatus {
+  OPEN
+  CLOSED
+}
+
+model CashSession {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  shopId     String   @db.Uuid
+  registerId String   @db.Uuid
+  register   Register @relation(fields: [registerId], references: [id])
+
+  // The shop's business day, in the shop's timezone.
+  date   DateTime          @db.Date
+  status CashSessionStatus @default(OPEN)
+
+  openingFloat Decimal @db.Decimal(14, 3)
+
+  // Null while open (computed live from MoneyMovement); frozen as they stood at close.
+  cashSales      Decimal? @db.Decimal(14, 3)
+  cashExpenses   Decimal? @db.Decimal(14, 3)
+  expectedAmount Decimal? @db.Decimal(14, 3)
+
+  countedAmount   Decimal? @db.Decimal(14, 3)
+  withdrawnAmount Decimal  @default(0) @db.Decimal(14, 3)
+  difference      Decimal? @db.Decimal(14, 3)
+  closingBalance  Decimal? @db.Decimal(14, 3)
+  note            String?
+
+  differenceCarried    Boolean     @default(false)
+  followUpResolvedAt   DateTime?
+  followUpResolvedById String?     @db.Uuid
+  followUpResolvedBy   Membership? @relation("CashSessionFollowUpBy", fields: [followUpResolvedById], references: [id], onDelete: SetNull)
+
+  openedById String      @db.Uuid
+  openedBy   Membership  @relation("CashSessionOpenedBy", fields: [openedById], references: [id])
+  closedById String?     @db.Uuid
+  closedBy   Membership? @relation("CashSessionClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+
+  movements MoneyMovement[]
+
+  openedAt  DateTime  @default(now())
+  closedAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([registerId, date])
+  @@index([shopId, status])
+  @@index([shopId, date])
+}
+
+model ExpenseCategory {
+  id     String @id @default(uuid(7)) @db.Uuid
+  shopId String @db.Uuid
+  key    String
+  name   Json
+
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  expenses Expense[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, key])
+}
+
+// The expense is the document (what, why, which category); the money leaving is its MoneyMovement,
+// written when the expense is applied — immediately, or on approval of its ChangeRequest.
+model Expense {
+  id       String @id @default(uuid(7)) @db.Uuid
+  shopId   String @db.Uuid
+  branchId String @db.Uuid
+  branch   Branch @relation(fields: [branchId], references: [id])
+
+  categoryId String          @db.Uuid
+  category   ExpenseCategory @relation(fields: [categoryId], references: [id])
+
+  amount      Decimal  @db.Decimal(14, 3)
+  date        DateTime @default(now())
+  note        String?
+  paidInCash  Boolean  @default(true)
+  isRecurring Boolean  @default(false)
+
+  movements MoneyMovement[]
+
+  createdById String     @db.Uuid
+  createdBy   Membership @relation("ExpenseCreatedBy", fields: [createdById], references: [id])
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([shopId, date])
+  @@index([categoryId])
+  @@index([createdById])
+}
+
+model Supplier {
+  id     String @id @default(uuid(7)) @db.Uuid
+  shopId String @db.Uuid
+
+  name     String
+  phone    String?
+  phoneKey String?
+  whatsapp String?
+  address  String?
+  note     String?
+
+  invoices SupplierInvoice[]
+
+  createdById String?     @db.Uuid
+  createdBy   Membership? @relation("SupplierCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, phoneKey])
+  @@index([shopId, name])
+}
+
+// An amount owed, not stock: receiving goods is a separate thing this table does not do.
+model SupplierInvoice {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  shopId     String   @db.Uuid
+  supplierId String   @db.Uuid
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+
+  invoiceNumber String?
+  invoiceDate   DateTime @db.Date
+  total         Decimal  @db.Decimal(14, 3)
+  // Running total of this invoice's MoneyMovements, written in the same transaction.
+  paidAmount    Decimal  @default(0) @db.Decimal(14, 3)
+  note          String?
+
+  movements MoneyMovement[]
+
+  createdById String     @db.Uuid
+  createdBy   Membership @relation("SupplierInvoiceCreatedBy", fields: [createdById], references: [id])
+
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([shopId, invoiceDate])
+  @@index([supplierId, invoiceDate])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 8. CROSS-CUTTING — audit, approvals, events, idempotency.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  PUBLISH
+  HIDE
+  STOCK_CHANGE
+  PRICE_CHANGE
+  STATUS_CHANGE
+  CANCEL
+  RETURN
+  EXCHANGE
+  PAYMENT_COLLECTED
+  PAYMENT_RECEIVED
+  PAYMENT_REFUNDED
+  HANDED_OVER
+  CASH_SESSION_OPENED
+  CASH_SESSION_CLOSED
+  APPROVE
+  REJECT
+  REQUEST
+  SUPERSEDE
+  USER_DEACTIVATED
+  USER_REACTIVATED
+  PERMISSION_GRANTED
+  PERMISSION_REVOKED
+  PAYMENT_MADE
+  PASSWORD_CHANGED
+  SESSION_REVOKED
+}
+
+enum AuditSource {
+  ADMIN
+  POS
+  STOREFRONT
+  API
+  SYNC
+  SYSTEM
+}
+
+model AuditLog {
+  id     String  @id @default(uuid(7)) @db.Uuid
+  // Null for a platform-level action (creating a shop, changing a plan).
+  shopId String? @db.Uuid
+
+  userId       String?     @db.Uuid
+  user         User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  membershipId String?     @db.Uuid
+  membership   Membership? @relation(fields: [membershipId], references: [id], onDelete: SetNull)
+
+  action     AuditAction
+  entityType String
+  entityId   String
+  oldValue   Json?
+  newValue   Json?
+
+  source    AuditSource
+  // Groups every row written by one API request.
+  requestId String?
+
+  createdAt DateTime @default(now())
+
+  @@index([shopId, createdAt])
+  @@index([shopId, entityType, entityId])
+  @@index([membershipId])
+  @@index([requestId])
+}
+
+enum ChangeRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model ChangeRequest {
+  id     String @id @default(uuid(7)) @db.Uuid
+  shopId String @db.Uuid
+
+  entityType String
+  entityId   String
+  field      String
+  // Set while PENDING, null afterwards: the unique index is what makes a newer request replace the older.
+  pendingKey String?
+
+  oldValue Json?
+  newValue Json?
+
+  entityLabel  Json?
+  entityDetail String?
+  productLabel Json?
+  productId    String? @db.Uuid
+
+  status ChangeRequestStatus @default(PENDING)
+
+  requestedById String     @db.Uuid
+  requestedBy   Membership @relation("ChangeRequestRequestedBy", fields: [requestedById], references: [id])
+  requestedAt   DateTime   @default(now())
+
+  decidedById  String?     @db.Uuid
+  decidedBy    Membership? @relation("ChangeRequestDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt    DateTime?
+  decisionNote String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([shopId, pendingKey])
+  @@index([shopId, status, requestedAt])
+  @@index([shopId, entityType, entityId, status])
+  @@index([productId, status])
+  @@index([requestedById])
+}
+
+// Written in the SAME transaction as the change it describes, delivered afterwards by a worker:
+// search indexing, push, email, and later webhooks (WhatsApp bot, storefront) all hang off this.
+model OutboxEvent {
+  id      String  @id @default(uuid(7)) @db.Uuid
+  shopId  String? @db.Uuid
+  type    String
+  payload Json
+
+  attempts    Int       @default(0)
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([processedAt, createdAt])
+  @@index([shopId, type])
+}
+
+// One row per client-supplied Idempotency-Key: a repeated request gets the stored answer back.
+model IdempotencyKey {
+  shopId      String   @db.Uuid
+  key         String
+  requestHash String
+  statusCode  Int
+  response    Json
+  createdAt   DateTime @default(now())
+
+  @@id([shopId, key])
+  @@index([createdAt])
+}
