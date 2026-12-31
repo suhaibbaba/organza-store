@@ -107,13 +107,20 @@ and tablet lock.
 - **1.23 `[changed]`** On these screens, fields and main buttons are 48px tall and every tap
   target is at least 44px.
 
-**Open questions for page 1**
+**Added 2026-12-31, from the owner's answers**
 
-- **Q1.** Unlocking with a passkey from the lock screen (1.18) is new. What happens on a device
-  where that person has not added a passkey?
-- **Q2.** Not designed yet: choosing a passcode for the first time, and choosing a password from
-  the emailed link.
-- **Q3.** Should the lock screens also carry the language dropdown?
+- **1.24 `[new]`** The passkey / Face ID key on the passcode pad (1.18) is shown **only for a
+  person who has a passkey on this device**. For everyone else that slot is empty and the code is
+  the only way in.
+- **1.25 `[new]`** The language dropdown (1.7) is also on the lock screens: choose person,
+  passcode, and the tablet lock.
+- **1.26 `[kept]` First sign-in, password.** The emailed link opens "اختر كلمة المرور": the new
+  password, the same again, a show/hide button on each, and the rule "8 أحرف على الأقل" which
+  turns green once met. A used or expired link shows "الرابط لم يعد صالحاً" with a button to ask
+  for a new one.
+- **1.27 `[new]` First sign-in, passcode.** Right after the password the person chooses a 6-digit
+  code on the same number pad, then types it again. If the two differ: "الرمزان غير متطابقين"
+  and they start over. Then "تم حفظ الرمز" and a button to open the app.
 
 ---
 
@@ -151,21 +158,28 @@ Decisions the owner has made so far on this page:
 - **2.10 `[changed]`** Each cart line has two rows. First row: product name and option, with a red
   **bin button at the end of that row**. Second row: the quantity field, with the line price at
   the other end.
-- **2.11 `[changed]`** Quantity field: one white pill, **28px tall, number at 16px**, minus on one
+- **2.11 `[changed]`** Quantity field: one white pill, **32px tall, number at 16px**, minus on one
   side and plus on the other. **Minus is always shown and is disabled at 1.** Plus is disabled
-  when the quantity reaches the stock.
+  when the quantity reaches the stock. The tap area of each button is 44px even though it looks
+  smaller.
 - **2.12 `[changed]`** The button that empties the cart is labelled **"حذف الكل"**, on phone and
   tablet.
 - **2.13 `[kept]`** "إتمام البيع" is the only solid teal button in the cart.
 - **2.14 `[changed]`** Under it are two buttons only: واتساب and دين. There is no separate gift
   button (see 2.17).
+- **2.14a `[changed]` Discounted line.** A line with a discount shows its **price before the
+  discount struck through**, beside the new price in red.
+- **2.14b `[changed]` Cart summary.** When anything in the cart is discounted, the cart shows
+  "السعر قبل الخصم", then "الخصم" in red, then the total. With no discount it shows the total
+  only.
 - **2.15 `[kept]`** A row to pick the customer, and a row labelled "خصم أو هدية".
 
 **Discount or gift**
 
 - **2.16 `[kept]`** A discount applies to the whole order or to one piece, as a percentage or a
-  fixed amount. A percentage is rounded up to a whole shekel. The screen shows the price, the
-  discount, and the price after it.
+  fixed amount. A percentage is rounded up to a whole shekel. The screen shows **the price before
+  the discount, the discount, and the price after it** — for the piece when a piece is chosen,
+  for the order when the order is.
 - **2.17 `[changed]` A gift is part of the discount screen**, as a third type beside percentage
   and amount, because a gift can be the whole order or a single piece. Choosing it hides the
   number field, and the summary reads "هدية" and "يدفع الزبون". In v1 a gift was a separate kind
@@ -185,15 +199,56 @@ Decisions the owner has made so far on this page:
 - **2.21 `[kept]`** The screen says the money is collected later from the delivery company and
   does not enter the drawer now.
 
+**Gift — rules (owner's answers)**
+
+- **2.22 `[changed]`** Who may give a gift is a **permission**, set on the Permissions screen.
+  As shipped, **every role has it**. (v1: Admin and Manager only.)
+- **2.23 `[kept]`** A gifted piece or order is recorded and reported **as a gift**, never as a
+  100% discount.
+
+**Variant picker**
+
+- **2.24 `[kept]`** Tapping a product that has variants opens a picker: colour chips, size chips,
+  the stock of the chosen combination, a quantity field and "إضافة إلى السلة" with the line
+  total. A size that is sold out in the chosen colour is struck through and disabled.
+
+**Payment**
+
+- **2.25 `[changed]`** "إتمام البيع" opens a payment step: the amount due, a field for the cash
+  received with quick amounts, and "الباقي للزبون" worked out live. If the cash is short it says
+  "ينقص" in amber and the confirm button is disabled.
+- **2.26 `[new]`** After confirming: "تم البيع", how much entered the drawer, the change to give
+  back, "بيع جديد" and "عرض الطلب".
+
+**Quick sell**
+
+- **2.27 `[kept]`** A name, a price and a quantity for a piece that is not in the catalogue. It is
+  sold now and completed later. A line on the screen says so.
+
+**Selling on credit**
+
+- **2.28 `[kept]`** Needs a customer. Shows what they already owe, a field for what is paid now,
+  the total, the amount paid and what remains on the customer.
+- **2.29 `[changed]`** Each piece has a two-way switch: "أخذها" or "في المحل", for pieces that
+  stay in the shop until paid.
+
+**More**
+
+- **2.30 `[new]`** المزيد opens a page: the account card at the top, then tiles — الزبائن,
+  الموردون, المصاريف, الصندوق, التقارير, الموافقات (with a count of what is waiting), طباعة
+  الملصقات, المستخدمون, الصلاحيات, إعدادات المتجر — then "قفل التطبيق" and "تسجيل الخروج". A
+  tile the person has no permission for is not shown.
+
+**Tablet**
+
+- **2.31 `[new]`** On the tablet, discount, customer, WhatsApp order, variant picker, payment,
+  quick sell and credit all open **in the cart panel's place**, with the product grid still
+  visible beside them. They are not separate pages.
+
 **Open questions for page 2**
 
-- **Q4.** Who may give a gift: Admin and Manager only, as in v1, or the Employee too?
-- **Q5.** Is a gifted piece reported as a gift (as in v1) or as a 100% discount?
-- **Q6.** Not designed yet: variant picker (size, colour), the payment step after "إتمام البيع",
-  quick sell, selling on credit, what is under المزيد, and the tablet versions of discount,
-  customer and WhatsApp order.
-- **Q7.** The 34px-and-smaller quantity buttons are below the app's 44px touch size. Keep the look
-  and enlarge only the tap area?
+- **Q6.** Not designed yet: the sale's receipt / order page that "عرض الطلب" opens, and paying by
+  anything other than cash (if the shop takes it).
 
 ---
 
@@ -206,16 +261,16 @@ Decisions the owner has made so far on this page:
   services).
 - **B3 `[new]` Bulk edit of products.** Which fields are editable in bulk is not defined yet.
 - **B4 `[new]` Add a customer who already owes money** from before the system (an opening debt).
-  v1 only creates debt from an order.
+  v1 only creates debt from an order. **Two ways to enter it, the person chooses:** (a) one total
+  amount, or (b) item by item.
 - **B5 `[changed]` Exchange one piece out of an order that has several.** v1's spec allows it;
   the owner reports it does not work as needed.
 - **B6 `[changed]` The accounts are wrong in places, above all on exchanges and returns.** Needs
   concrete examples of a wrong figure before it can be specified.
 - **B7** The owner said there is more to add ("وغيرها").
 
-**Open questions for the backlog**
+**Deferred by the owner**
 
-- **Q8.** B1: what does the label need to show, and what makes it distinctive?
-- **Q9.** B3: which fields — price, category, visibility, stock, discount?
-- **Q10.** B4: one opening amount per customer, or a list of what they took?
-- **Q11.** B5 and B6: one or two real cases where the figure came out wrong.
+- B1 (label style) and B3 (which fields are bulk-editable) are decided when work on those pages
+  starts.
+- B5 and B6 (exchange of one piece, wrong figures) get their real examples when the build starts.
