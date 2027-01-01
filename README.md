@@ -211,6 +211,10 @@ Two branches, two stacks, two sets of volumes:
 | `sandbox`    | `STACK_NAME` in the sandbox env file    | `docker-compose.sandbox.yml` | `PUBLIC_API_URL` in the same file |
 | `production` | `STACK_NAME` in the production env file | `docker-compose.prod.yml`    | `PUBLIC_API_URL` in the same file |
 
+A push to `sandbox` deploys the sandbox. A push to `production` deploys **nothing**: start _Deploy
+Production_ by hand, from the deploy console or the Actions tab. A deploy that is already running is
+never cancelled; the next one waits for it.
+
 All three images are multi-stage and only the last stage ships. `.env` files live on the VPS and
 are never committed. The deploy applies migrations and runs `npm run bootstrap` — **never** demo
 data, never `init`, never `db:reset`.
